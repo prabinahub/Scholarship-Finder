@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} - Admin{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+  <h4 class="m-0">Scholarships</h4>
+  <a class="btn btn-sm btn-success" href="{{ url_for('admin_scholarship_new') }}">+ Add scholarship</a>
+</div>
+  <p class="text-muted">Leave a requirement empty if the scholarship does not have that rule.</p>
+
+  <form method="post" class="mb-5">
+    <h6 class="mt-3">About the scholarship</h6>
+    <div class="mb-3">
+      <label class="form-label" for="title">Title *</label>
+      <input class="form-control" id="title" name="title" value="{{ s.title or '' }}" required>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="provider">Provider (college / university / organization)</label>
+        <input class="form-control" id="provider" name="provider" value="{{ s.provider or '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="location">Provider location (e.g. Lalitpur)</label>
+        <input class="form-control" id="location" name="location" value="{{ s.location or '' }}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="3">{{ s.description or '' }}</textarea>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="amount">Amount</label>
+        <input class="form-control" id="amount" name="amount" value="{{ s.amount or '' }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="deadline">Deadline</label>
+        <input class="form-control" type="date" id="deadline" name="deadline" value="{{ s.deadline or '' }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="official_url">Official link (where students apply)</label>
+        <input class="form-control" id="official_url" name="official_url" value="{{ s.official_url or '' }}">
+      </div>
+    </div>
+
+    <h6 class="mt-3">Eligibility rules</h6>
+    {# split the saved "Bachelor, Master" text so the right boxes stay ticked #}
+    {% set chosen_levels = (s.degree_level or "").split(", ") %}
+    {% set chosen_fields = (s.field_of_study or "").split(", ") %}
+    <div class="mb-3">
+      <label class="form-label d-block">Degree level</label>
+      {% for l in levels %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="degree_level" id="lvl{{ loop.index }}"
+               value="{{ l }}" {{ "checked" if l in chosen_levels }}>
+        <label class="form-check-label" for="lvl{{ loop.index }}">{{ l }}</label>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mb-3">
+      <label class="form-label d-block">Field of study</label>
+      {% for f in fields %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" name="field_of_study" id="fld{{ loop.index }}"
+               value="{{ f }}" {{ "checked" if f in chosen_fields }}>
+        <label class="form-check-label" for="fld{{ loop.index }}">{{ f }}</label>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="row">
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="min_gpa">Minimum GPA (0 to 4)</label>
+        <input class="form-control" id="min_gpa" name="min_gpa" value="{{ s.min_gpa if s.min_gpa is not none else '' }}">
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="max_income">Maximum family income (NPR)</label>
+        <input class="form-control" id="max_income" name="max_income" value="{{ s.max_income if s.max_income is not none else '' }}">
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="nationality">Nationality</label>
+        <input class="form-control" id="nationality" name="nationality" value="{{ s.nationality or '' }}">
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="required_location">Student must be from</label>
+        <input class="form-control" id="required_location" name="required_location" value="{{ s.required_location or '' }}">
+      </div>
+    </div>
+
+    <div class="mb-3" style="max-width: 220px;">
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        {% for value, label in [("verified", "Approved (students see it)"), ("pending", "Pending"), ("rejected", "Rejected")] %}
+        <option value="{{ value }}" {{ "selected" if s.status == value }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button class="btn btn-success">Save</button>
+    <a class="btn btn-link" href="{{ url_for('admin_scholarships') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
