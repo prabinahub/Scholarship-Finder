@@ -1,21 +1,26 @@
 :root {
-  --bg: #f6f7f9;
+  --bg: #faf7f2;            /* warm paper background */
   --surface: #ffffff;
-  --ink: #1f2933;
-  --muted: #5f6b7a;
-  --line: #e3e7ec;
+  --ink: #18212f;           /* text: near-black with a blue tint */
+  --muted: #5b6573;
+  --line: #e2ddd3;          /* warm grey lines */
 
-  --accent: #2f5d62;
-  --accent-hover: #244a4e;
-  --accent-soft: #e7eff0;
+  --accent: #b3202a;        /* crimson: buttons and links */
+  --accent-hover: #8f1a22;
+  --accent-soft: #f8e9e9;
+  --navy: #14295c;          /* deep blue: footer, chips, secondary buttons */
+  --navy-soft: #e8ecf5;
 
-  --ok: #1f7a4d;      --ok-bg: #e6f3ec;
+  --ok: #1e6b3a;      --ok-bg: #e4f1e8;
   --warn: #8a5a00;    --warn-bg: #fbf0d9;
-  --off: #5f6b7a;     --off-bg: #eceff3;
+  --off: #5b6573;     --off-bg: #eeebe4;
   --bad: #b42318;
 
-  --radius: 12px;
-  --radius-lg: 18px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  --font-head: "Source Serif 4", Georgia, serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -24,8 +29,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-size: 1rem;
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
@@ -219,7 +224,107 @@ p { margin: 0 0 1rem; }
 .status-rejected { color: #823327; }   /* red    = rejected */
 .status-pending  { color: #7e6520; }   /* amber  = waiting for review */
 
-/* Phones and small tablets */
+/* Admin home: summary cards */
+.admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));  /* wraps on small screens */
+  gap: 16px;
+  margin: 20px 0;
+}
+.admin-card {
+  display: block;
+  background: #fff;
+  border: 1px solid #e3e6e8;
+  border-radius: 10px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: inherit;
+}
+/* only the cards that are links react to the mouse */
+a.admin-card:hover {
+  border-color: #2f5d62;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+.admin-card-number { display: block; font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.admin-card-label { color: #5f6b72; font-size: 0.9rem; }
+
+/* ===== Design refresh: editorial look (paper, crimson, navy) ===== */
+
+/* Serif headings give the site a printed, trustworthy feel */
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 700; letter-spacing: -0.01em; }
+.hero h1, .auth-side h1 { font-weight: 700; }
+.brand { font-family: var(--font-head); font-size: 1.2rem; }
+
+/* Top bar: a crimson strip above a white bar */
+.site-nav { border-top: 4px solid var(--accent); }
+.nav-links a.link:hover { background: var(--accent-soft); color: var(--accent); }
+.brand-mark { border-radius: 6px; }
+
+/* Buttons: squarer corners, navy for the secondary style */
+.btn-sf { border-radius: 4px; }
+.btn-sf.outline { color: var(--navy); border-color: var(--navy); }
+.btn-sf.outline:hover { background: var(--navy-soft); color: var(--navy); }
+
+/* Page sections: white hero, blue-tinted band, thin dark rule above section titles */
+.hero { background: var(--surface); border-bottom: 1px solid var(--line); }
+.page-section.tint { background: var(--navy-soft); border-color: #d3daea; }
+.section-head { border-top: 1px solid var(--ink); padding-top: 1rem; }
+
+/* Flat cards: thin lines instead of soft shadows */
+.finder-card, .auth-card, .side-card, .form-card, .admin-card,
+.hero-example .sch-card { box-shadow: none; }
+.sch-card { border-top: 3px solid var(--navy); }
+.sch-card:hover { border-color: #c9bfae; border-top-color: var(--accent); }
+.college-card:hover, .admin-card:hover { border-color: #c9bfae; }
+a.admin-card:hover { border-color: var(--accent); box-shadow: none; }
+
+/* Small labels and tabs */
+.chip { border-radius: 3px; background: var(--navy-soft); color: var(--navy);
+        text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; }
+.tab { border-radius: 4px; }
+.status { border-radius: 4px; }
+
+/* College cards: three calm tints and a navy logo block */
+.college-top { background: var(--navy-soft); }
+.college-card:nth-child(3n+2) .college-top { background: var(--accent-soft); }
+.college-card:nth-child(3n) .college-top { background: #efe9dc; }
+.college-logo { background: var(--navy); border-radius: 8px; }
+
+/* Forms: navy focus ring */
+:focus-visible { outline: 3px solid #9fb0d6; }
+.form-control, .form-select { border-radius: 4px; }
+.form-control:focus, .form-select:focus { border-color: var(--navy); box-shadow: 0 0 0 3px #d3daea; }
+
+/* Footer: deep navy */
+.site-footer { background: var(--navy); color: #c9d2e6; border-top: 0; }
+
+/* ===== Responsive layout (keep this block LAST in the file) ===== */
+
+/* Large desktops: use more of a wide screen */
+@media (min-width: 1280px) {
+  .wrap { max-width: 1240px; }
+}
+@media (min-width: 1600px) {
+  .wrap { max-width: 1400px; }
+  .card-grid, .college-grid { gap: 1.5rem; }
+}
+/* Very wide viewports (big monitors, or the browser zoomed out):
+   make the root font size grow with the window so the whole page scales.
+   Everything written in rem (text, spacing, buttons) grows with it. */
+@media (min-width: 1800px) {
+  html { font-size: max(16px, 0.8vw); }   /* 2000px -> 16px, 2560px -> 20px, 3200px -> 26px */
+  .wrap { max-width: 100rem; }            /* 100rem = 1600px at 16px, grows with the text */
+}
+
+/* Small laptops and landscape tablets: two cards per row, narrower side column */
+@media (min-width: 861px) and (max-width: 1020px) {
+  .card-grid, .college-grid { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr 280px; gap: 1.5rem; }
+  .filter-bar { grid-template-columns: 1fr 130px 150px auto; }
+}
+
+/* Tablets (portrait) and phones: everything becomes one column */
 @media (max-width: 860px) {
   .hero-grid, .auth-grid, .dash-grid, .filter-bar { grid-template-columns: 1fr; gap: 2rem; }
   .filter-bar { gap: .6rem; }
@@ -230,6 +335,26 @@ p { margin: 0 0 1rem; }
   .auth-card { margin: 0 auto; }
   .hero { padding-top: 2rem; }
 }
-@media (min-width: 861px) and (max-width: 1020px) {
-    .card-grid, .college-grid { grid-template-columns: repeat(2, 1fr); }
+
+/* Phones: tighter spacing, stacked nav, scrollable tabs */
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .site-nav .wrap { justify-content: center; }   /* brand on top, links below */
+  .nav-links { justify-content: center; }
+  .hero { padding: 1.5rem 0 2rem; }
+  .hero-actions .btn-sf { flex: 1 1 100%; }      /* full-width buttons */
+  .page-section { padding: 2rem 0; }
+  .section-head h2 { font-size: 1.35rem; }
+  .auth-grid { padding-top: 2rem; padding-bottom: 2rem; gap: 1.5rem; }
+  .auth-card, .form-card, .side-card { padding: 1.25rem; }
+  .page-head h1 { font-size: 1.5rem; }
+  .row-head { flex-direction: column; gap: .5rem; }
+  .sch-row { padding: 1.1rem; }
+  .facts { gap: .4rem 1.25rem; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
+  .tab { white-space: nowrap; }
+  .site-footer .wrap { flex-direction: column; gap: .4rem; }
+  .admin-cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .admin-card { padding: 14px 16px; }
+  .admin-card-number { font-size: 1.6rem; }
 }
