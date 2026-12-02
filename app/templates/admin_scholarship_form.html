@@ -35,13 +35,17 @@
         <input class="form-control" id="amount" name="amount" value="{{ s.amount or '' }}">
       </div>
       <div class="col-md-4 mb-3">
-        <label class="form-label" for="deadline">Deadline</label>
-        <input class="form-control" type="date" id="deadline" name="deadline" value="{{ s.deadline or '' }}">
+        <label class="form-label" for="duration">Duration (e.g. 4 years, 1 semester)</label>
+        <input class="form-control" id="duration" name="duration" value="{{ s.duration or '' }}">
       </div>
       <div class="col-md-4 mb-3">
-        <label class="form-label" for="official_url">Official link (where students apply)</label>
-        <input class="form-control" id="official_url" name="official_url" value="{{ s.official_url or '' }}">
+        <label class="form-label" for="deadline">Application deadline</label>
+        <input class="form-control" type="date" id="deadline" name="deadline" value="{{ s.deadline or '' }}">
       </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="official_url">Official link (where students apply)</label>
+      <input class="form-control" id="official_url" name="official_url" value="{{ s.official_url or '' }}">
     </div>
 
     <h6 class="mt-3">Eligibility rules</h6>
@@ -85,15 +89,6 @@
         <label class="form-label" for="required_location">Student must be from</label>
         <input class="form-control" id="required_location" name="required_location" value="{{ s.required_location or '' }}">
       </div>
-    </div>
-
-    <div class="mb-3" style="max-width: 220px;">
-      <label class="form-label" for="status">Status</label>
-      <select class="form-select" id="status" name="status">
-        {% for value, label in [("verified", "Approved (students see it)"), ("pending", "Pending"), ("rejected", "Rejected")] %}
-        <option value="{{ value }}" {{ "selected" if s.status == value }}>{{ label }}</option>
-        {% endfor %}
-      </select>
     </div>
 
     <button class="btn btn-success">Save</button>

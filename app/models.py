@@ -41,6 +41,7 @@ class Scholarship(db.Model):
     location = db.Column(db.String(100))          # where the provider is, e.g. Lalitpur
     description = db.Column(db.Text)
     amount = db.Column(db.String(100))
+    duration = db.Column(db.String(100))          # how long the support lasts, e.g. "4 years"
     deadline = db.Column(db.Date)
     official_url = db.Column(db.String(300))      # where students apply
     source_url = db.Column(db.String(300))        # where the scraper found it

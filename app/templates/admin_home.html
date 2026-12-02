@@ -2,6 +2,50 @@
 {% block title %}Admin{% endblock %}
 
 {% block content %}
-<h4>Administrator panel</h4>
-<p class="text-muted">Scholarship and student management will be built here.</p>
+<div class="wrap">
+  <h4 class="mt-4">Administrator panel</h4>
+  <p class="text-muted">Welcome, {{ current_user.name }}. Here is what needs your attention.</p>
+
+  {# Summary cards: the first three open the scholarship list with a filter #}
+  <div class="admin-cards">
+    <a class="admin-card" href="{{ url_for('admin_scholarships', status='pending') }}">
+      <span class="admin-card-number status-pending">{{ counts.pending }}</span>
+      <span class="admin-card-label">Pending review</span>
+    </a>
+    <a class="admin-card" href="{{ url_for('admin_scholarships', status='verified') }}">
+      <span class="admin-card-number status-verified">{{ counts.verified }}</span>
+      <span class="admin-card-label">Approved</span>
+    </a>
+    <a class="admin-card" href="{{ url_for('admin_scholarships', status='rejected') }}">
+      <span class="admin-card-number status-rejected">{{ counts.rejected }}</span>
+      <span class="admin-card-label">Rejected</span>
+    </a>
+    {# Student management is not built yet, so this card is not a link #}
+    <div class="admin-card">
+      <span class="admin-card-number">{{ students }}</span>
+      <span class="admin-card-label">Students</span>
+    </div>
+  </div>
+
+  {# Quick actions #}
+  <div class="mb-4">
+    <a class="btn btn-success" href="{{ url_for('admin_scholarship_new') }}">+ Add scholarship</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin_scholarships') }}">All scholarships</a>
+  </div>
+
+  {# The newest pending scholarships #}
+  <h6>Waiting for review</h6>
+  {% if waiting %}
+    <ul class="list-group mb-5">
+      {% for s in waiting %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <span>{{ s.title }} <span class="text-muted small">{{ s.provider or "" }}</span></span>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_scholarships', status='pending') }}">Review</a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted mb-5">Nothing is waiting for review.</p>
+  {% endif %}
+</div>
 {% endblock %}

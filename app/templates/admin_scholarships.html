@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Scholarships - Admin{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <h4 class="mt-4">Scholarships</h4>
+
+  <div class="mb-3">
+    <a class="btn btn-sm {{ 'btn-secondary' if not status else 'btn-outline-secondary' }}"
+       href="{{ url_for('admin_scholarships') }}">All</a>
+    {% for name in ["pending", "verified", "rejected"] %}
+      <a class="btn btn-sm {{ 'btn-secondary' if status == name else 'btn-outline-secondary' }}"
+         href="{{ url_for('admin_scholarships', status=name) }}">{{ name|capitalize }} ({{ counts[name] }})</a>
+    {% endfor %}
+  </div>
+<div class="table-responsive"></div>
+<table class="table table-sm align-middle">
+  <thead>
+    <tr><th>Title</th><th>Provider</th><th>Deadline</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for s in items %}
+    <tr>
+      <td>{{ s.title }}</td>
+      <td>{{ s.provider or "-" }}</td>
+      <td>{{ s.deadline or "-" }}</td>
+      {# Coloured text instead of a box; "verified" is shown as "Approved" #}
+      <td>
+        <span class="status status-{{ s.status }}">
+          {{ "Approved" if s.status == "verified" else s.status|capitalize }}
+        </span>
+      </td>
+      <td>
+        {% if s.status == "pending" %}
+          {# Still waiting for review: show both decisions #}
+          <form method="post" action="{{ url_for('admin_set_status', scholarship_id=s.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="verified">
+            <input type="hidden" name="back" value="{{ status }}">
+            <button class="btn btn-sm btn-success">Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_set_status', scholarship_id=s.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="rejected">
+            <input type="hidden" name="back" value="{{ status }}">
+            <button class="btn btn-sm btn-outline-danger">Reject</button>
+          </form>
+        {% else %}
+          {# Already decided: a small Undo sends it back to pending #}
+          <form method="post" action="{{ url_for('admin_set_status', scholarship_id=s.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="pending">
+            <input type="hidden" name="back" value="{{ status }}">
+            <button class="btn btn-sm btn-link text-muted p-0">Undo</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">No scholarships here.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

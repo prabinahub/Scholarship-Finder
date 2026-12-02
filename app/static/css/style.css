@@ -1,19 +1,20 @@
 :root {
-  --bg: #faf7f2;            /* warm paper background */
+  --bg: #ffffff;
   --surface: #ffffff;
-  --ink: #18212f;           /* text: near-black with a blue tint */
-  --muted: #5b6573;
-  --line: #e2ddd3;          /* warm grey lines */
+  --ink: #1d1b1b;          /* text */
+  --muted: #625b5b;
+  --line: #eadada;         /* light rose lines */
 
-  --accent: #b3202a;        /* crimson: buttons and links */
-  --accent-hover: #8f1a22;
-  --accent-soft: #f8e9e9;
-  --navy: #14295c;          /* deep blue: footer, chips, secondary buttons */
-  --navy-soft: #e8ecf5;
+  --accent: #c8202b;       /* bright red: buttons, links, headings */
+  --accent-hover: #9b1a22;
+  --accent-soft: #fbe6e6;
+  --navy: #8c1a22;         /* name kept from before: now DEEP RED (card headers, outlines) */
+  --navy-soft: #fcefee;    /* pale red: tinted sections and chips */
+  --red-deep: #4f0d12;     /* darkest red: footer */
 
   --ok: #1e6b3a;      --ok-bg: #e4f1e8;
   --warn: #8a5a00;    --warn-bg: #fbf0d9;
-  --off: #5b6573;     --off-bg: #eeebe4;
+  --off: #625b5b;     --off-bg: #f1ecec;
   --bad: #b42318;
 
   --radius: 6px;
@@ -73,6 +74,8 @@ p { margin: 0 0 1rem; }
 .site-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: .8rem; padding-bottom: .8rem; }
 .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
 .brand:hover { color: var(--ink); }
+.brand-logo { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.brand h1 { margin: 0; font-size: 1.2rem; }
 .brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; }
 .nav-links { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .nav-links a.link { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem; padding: .4rem .7rem; border-radius: 8px; }
@@ -299,11 +302,96 @@ a.admin-card:hover { border-color: var(--accent); box-shadow: none; }
 /* Footer: deep navy */
 .site-footer { background: var(--navy); color: #c9d2e6; border-top: 0; }
 
+/* ===== Cards that pop on hover (featured scholarships, colleges, admin cards) ===== */
+
+/* Clearer outline and a smooth animation for all card types */
+.sch-card, .college-card, .college-mini, .admin-card {
+  border: 1px solid #cfc7b8;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.sch-card { border-top: 3px solid var(--navy); }   /* must come after the line above */
+
+/* The hover "pop": lift, soft navy shadow, navy border */
+.sch-card:hover, .college-card:hover, .college-mini:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 26px rgba(20, 41, 92, .16);
+  border-color: var(--navy);
+}
+.sch-card:hover { border-top-color: var(--accent); }
+.sch-row:hover { transform: translateY(-2px); }    /* list rows only lift a little */
+
+/* College card: one navy header for all cards (no mixed tints) */
+.college-card { position: relative; }
+.college-top,
+.college-card:nth-child(3n+2) .college-top,
+.college-card:nth-child(3n) .college-top { background: var(--navy); height: 96px; }
+.college-top .college-logo {
+  width: 60px; height: 60px; border-radius: 10px;
+  background: #fff; color: var(--navy);
+  font-family: var(--font-head); font-size: 1.3rem;
+}
+.college-open { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+
+/* College card body */
+.college-body h3 { font-family: var(--font-head); font-size: 1.15rem; }
+.college-foot { border-top: 1px solid var(--line); padding-top: .8rem; }
+.college-foot .count { color: var(--navy); }
+
+/* Crimson line that slides across the bottom edge on hover */
+.college-card::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  height: 3px; width: 0; background: var(--accent);
+  transition: width .25s ease;
+}
+.college-card:hover::after { width: 100%; }
+
+/* Respect people who turn off animations in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .sch-card, .college-card, .college-mini, .admin-card, .college-card::after { transition: none; }
+  .sch-card:hover, .college-card:hover, .college-mini:hover, .sch-row:hover { transform: none; }
+}
+
+/* ===== College cards: plain white box, red only on the initials badge ===== */
+
+/* Remove the coloured header: the top area becomes part of the white card.
+   The nth-child selectors are repeated so they beat the older tinted rules. */
+.college-top,
+.college-card:nth-child(3n+2) .college-top,
+.college-card:nth-child(3n) .college-top {
+  background: var(--surface);
+  height: auto;
+  padding: 1.25rem 1.25rem 0;
+  place-items: start;            /* badge sits at the top-left */
+}
+
+/* The initials (SM, ST ...) in a small solid box: the only red part of the card */
+.college-top .college-logo {
+  width: 52px; height: 52px; border-radius: 8px;
+  background: var(--navy); color: #fff;
+  font-family: var(--font-head); font-size: 1.1rem;
+}
+
+.college-body { padding-top: .9rem; }
+
+/* A very light grey band behind the cards, so the white boxes stand out */
+.page-section.tint { background: #f6f4f3; border-color: var(--line); }
+
+/* ===== Login / register: logo, bigger card, shifted left ===== */
+
+/* Give the card's column more room than the text column */
+.auth-grid { grid-template-columns: 1fr 1.15fr; }
+
+/* Bigger card; margin-left: 0 stops it being pushed to the right edge */
+.auth-card { max-width: 540px; margin: 0; padding: 2.5rem; }
+.auth-card h2 { font-size: 1.6rem; }
+.auth-card .form-control { padding: .75rem .9rem; }
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */
 @media (min-width: 1280px) {
   .wrap { max-width: 1240px; }
+  .auth-logo { max-width: 180px; }
 }
 @media (min-width: 1600px) {
   .wrap { max-width: 1400px; }
