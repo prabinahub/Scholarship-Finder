@@ -3,42 +3,68 @@
 
 {% block content %}
 <div class="wrap">
-  <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-  <h4 class="m-0">Scholarships</h4>
-  <a class="btn btn-sm btn-success" href="{{ url_for('admin_scholarship_new') }}">+ Add scholarship</a>
-</div>
+  <h4 class="mt-4">{{ heading }}</h4>
   <p class="text-muted">Leave a requirement empty if the scholarship does not have that rule.</p>
 
   <form method="post" class="mb-5">
+
     <h6 class="mt-3">About the scholarship</h6>
     <div class="mb-3">
       <label class="form-label" for="title">Title *</label>
       <input class="form-control" id="title" name="title" value="{{ s.title or '' }}" required>
     </div>
+
+    {# Provider: type a name. An existing provider is reused; a new name creates one. #}
     <div class="row">
       <div class="col-md-6 mb-3">
-        <label class="form-label" for="provider">Provider (college / university / organization)</label>
-        <input class="form-control" id="provider" name="provider" value="{{ s.provider or '' }}">
+        <label class="form-label" for="provider">Provider (college, university or organization) *</label>
+        <input class="form-control" id="provider" name="provider" list="provider-list"
+               value="{{ request.form.get('provider', s.provider.name if s.provider else '') }}" required>
+        <datalist id="provider-list">
+          {% for p in providers %}<option value="{{ p.name }}">{% endfor %}
+        </datalist>
+        <div class="form-text">Pick an existing name from the list, or type a new one.</div>
       </div>
-      <div class="col-md-6 mb-3">
-        <label class="form-label" for="location">Provider location (e.g. Lalitpur)</label>
-        <input class="form-control" id="location" name="location" value="{{ s.location or '' }}">
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="provider_type">Type (new providers only)</label>
+        <select class="form-select" id="provider_type" name="provider_type">
+          {% for value in ["college", "university", "organization", "government"] %}
+          <option value="{{ value }}" {{ 'selected' if request.form.get('provider_type') == value }}>{{ value|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="provider_district_id">District (new providers only)</label>
+        <select class="form-select" id="provider_district_id" name="provider_district_id">
+          <option value="">Not given</option>
+          {% for prov in provinces %}
+          <optgroup label="{{ prov.name }}">
+            {% for d in prov.districts %}<option value="{{ d.id }}" {{ 'selected' if request.form.get('provider_district_id') == d.id|string }}>{{ d.name }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
       </div>
     </div>
+
     <div class="mb-3">
       <label class="form-label" for="description">Description</label>
       <textarea class="form-control" id="description" name="description" rows="3">{{ s.description or '' }}</textarea>
     </div>
+
     <div class="row">
-      <div class="col-md-4 mb-3">
-        <label class="form-label" for="amount">Amount</label>
-        <input class="form-control" id="amount" name="amount" value="{{ s.amount or '' }}">
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="amount_npr">Amount (NPR)</label>
+        <input class="form-control" id="amount_npr" name="amount_npr" value="{{ s.amount_npr if s.amount_npr is not none else '' }}" placeholder="e.g. 60000">
       </div>
-      <div class="col-md-4 mb-3">
-        <label class="form-label" for="duration">Duration (e.g. 4 years, 1 semester)</label>
-        <input class="form-control" id="duration" name="duration" value="{{ s.duration or '' }}">
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="benefit_note">Benefit note</label>
+        <input class="form-control" id="benefit_note" name="benefit_note" value="{{ s.benefit_note or '' }}" placeholder="e.g. Full tuition + hostel">
       </div>
-      <div class="col-md-4 mb-3">
+      <div class="col-md-3 mb-3">
+        <label class="form-label" for="duration_months">Duration (months)</label>
+        <input class="form-control" id="duration_months" name="duration_months" value="{{ s.duration_months if s.duration_months is not none else '' }}" placeholder="e.g. 48">
+      </div>
+      <div class="col-md-3 mb-3">
         <label class="form-label" for="deadline">Application deadline</label>
         <input class="form-control" type="date" id="deadline" name="deadline" value="{{ s.deadline or '' }}">
       </div>
@@ -49,16 +75,13 @@
     </div>
 
     <h6 class="mt-3">Eligibility rules</h6>
-    {# split the saved "Bachelor, Master" text so the right boxes stay ticked #}
-    {% set chosen_levels = (s.degree_level or "").split(", ") %}
-    {% set chosen_fields = (s.field_of_study or "").split(", ") %}
     <div class="mb-3">
       <label class="form-label d-block">Degree level</label>
       {% for l in levels %}
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" name="degree_level" id="lvl{{ loop.index }}"
-               value="{{ l }}" {{ "checked" if l in chosen_levels }}>
-        <label class="form-check-label" for="lvl{{ loop.index }}">{{ l }}</label>
+        <input class="form-check-input" type="checkbox" name="degree_level_ids" id="lvl{{ l.id }}"
+               value="{{ l.id }}" {{ 'checked' if l in s.degree_levels }}>
+        <label class="form-check-label" for="lvl{{ l.id }}">{{ l.name }}</label>
       </div>
       {% endfor %}
     </div>
@@ -66,9 +89,9 @@
       <label class="form-label d-block">Field of study</label>
       {% for f in fields %}
       <div class="form-check form-check-inline">
-        <input class="form-check-input" type="checkbox" name="field_of_study" id="fld{{ loop.index }}"
-               value="{{ f }}" {{ "checked" if f in chosen_fields }}>
-        <label class="form-check-label" for="fld{{ loop.index }}">{{ f }}</label>
+        <input class="form-check-input" type="checkbox" name="field_ids" id="fld{{ f.id }}"
+               value="{{ f.id }}" {{ 'checked' if f in s.fields }}>
+        <label class="form-check-label" for="fld{{ f.id }}">{{ f.name }}</label>
       </div>
       {% endfor %}
     </div>
@@ -78,16 +101,19 @@
         <input class="form-control" id="min_gpa" name="min_gpa" value="{{ s.min_gpa if s.min_gpa is not none else '' }}">
       </div>
       <div class="col-md-3 mb-3">
-        <label class="form-label" for="max_income">Maximum family income (NPR)</label>
-        <input class="form-control" id="max_income" name="max_income" value="{{ s.max_income if s.max_income is not none else '' }}">
+        <label class="form-label" for="max_family_income">Maximum family income (NPR)</label>
+        <input class="form-control" id="max_family_income" name="max_family_income" value="{{ s.max_family_income if s.max_family_income is not none else '' }}">
       </div>
       <div class="col-md-3 mb-3">
         <label class="form-label" for="nationality">Nationality</label>
         <input class="form-control" id="nationality" name="nationality" value="{{ s.nationality or '' }}">
       </div>
       <div class="col-md-3 mb-3">
-        <label class="form-label" for="required_location">Student must be from</label>
-        <input class="form-control" id="required_location" name="required_location" value="{{ s.required_location or '' }}">
+        <label class="form-label" for="required_province_id">Student must be from (province)</label>
+        <select class="form-select" id="required_province_id" name="required_province_id">
+          <option value="">Any province</option>
+          {% for prov in provinces %}<option value="{{ prov.id }}" {{ 'selected' if s.required_province == prov }}>{{ prov.name }}</option>{% endfor %}
+        </select>
       </div>
     </div>
 

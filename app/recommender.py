@@ -19,16 +19,14 @@ BENEFIT = [True, False]   # a bigger interest match is better; FEWER days left i
 
 def _profile_text(profile):
     """Join what the student told us about their interests into one piece of text."""
-    parts = [profile.interests, profile.course, profile.field_of_study]
+    parts = [profile.interests, profile.course, profile.field_name]
     # "if p" skips empty fields (None or "") so we never join the word "None"
     return " ".join(p for p in parts if p)
 
-
 def _scholarship_text(s):
     """Join the words that describe a scholarship into one piece of text."""
-    parts = [s.title, s.description, s.field_of_study]
+    parts = [s.title, s.description, " ".join(s.field_names)]    
     return " ".join(p for p in parts if p)
-
 
 def interest_scores(profile, scholarships):
     """Give every scholarship a number: how similar it is to the student's interests.

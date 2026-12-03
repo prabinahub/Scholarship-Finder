@@ -16,17 +16,18 @@
         <h3>Your studies</h3>
         <div class="form-grid">
           <div class="field">
-            <label for="degree_level">Degree level you are applying for</label>
-            <select id="degree_level" class="form-select" name="degree_level" required>
+            <label for="degree_level_id">Degree level you are applying for</label>
+            {# The option value is the row's id; the text shown is its name #}
+            <select id="degree_level_id" class="form-select" name="degree_level_id" required>
               <option value="">Select</option>
-              {% for l in levels %}<option value="{{ l }}" {{ 'selected' if p.degree_level == l }}>{{ l }}</option>{% endfor %}
+              {% for l in levels %}<option value="{{ l.id }}" {{ 'selected' if p.degree_level_id == l.id }}>{{ l.name }}</option>{% endfor %}
             </select>
           </div>
           <div class="field">
-            <label for="field_of_study">Field of study</label>
-            <select id="field_of_study" class="form-select" name="field_of_study" required>
+            <label for="field_id">Field of study</label>
+            <select id="field_id" class="form-select" name="field_id" required>
               <option value="">Select</option>
-              {% for f in fields %}<option value="{{ f }}" {{ 'selected' if p.field_of_study == f }}>{{ f }}</option>{% endfor %}
+              {% for f in fields %}<option value="{{ f.id }}" {{ 'selected' if p.field_id == f.id }}>{{ f.name }}</option>{% endfor %}
             </select>
           </div>
           <div class="field">
@@ -53,12 +54,21 @@
             <input id="nationality" class="form-control" name="nationality" value="{{ p.nationality or 'Nepali' }}">
           </div>
           <div class="field">
-            <label for="location">Location</label>
-            <input id="location" class="form-control" name="location" value="{{ p.location or '' }}" placeholder="Your province, e.g. Bagmati">
+            <label for="district_id">District</label>
+            {# Districts are grouped by province; the province is worked out from the district #}
+            <select id="district_id" class="form-select" name="district_id">
+              <option value="">Select your district</option>
+              {% for prov in provinces %}
+              <optgroup label="{{ prov.name }}">
+                {% for d in prov.districts %}<option value="{{ d.id }}" {{ 'selected' if p.district_id == d.id }}>{{ d.name }}</option>{% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            <div class="hint">Used for scholarships limited to a province.</div>
           </div>
           <div class="field">
-            <label for="income">Yearly family income (NPR)</label>
-            <input id="income" class="form-control" type="number" min="0" name="income" value="{{ p.income if p.income is not none else '' }}" placeholder="e.g. 300000">
+            <label for="family_income">Yearly family income (NPR)</label>
+            <input id="family_income" class="form-control" type="number" min="0" name="family_income" value="{{ p.family_income if p.family_income is not none else '' }}" placeholder="e.g. 300000">
             <div class="hint">Only used for scholarships that have an income limit.</div>
           </div>
         </div>

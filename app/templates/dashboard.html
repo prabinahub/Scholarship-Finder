@@ -55,12 +55,23 @@
           <h3>{{ s.title }}</h3>
           {% if r %}<span class="status status-{{ r.status }}">{{ labels[r.status] }}</span>{% endif %}
         </div>
-        <div class="sch-meta"><span>{{ s.provider }}{% if s.location %}, {{ s.location }}{% endif %}</span></div>
+        {# The provider is now a row of its own: name, and its district if known #}
+        <div class="sch-meta"><span>{{ s.provider.name }}{% if s.provider.district %}, {{ s.provider.district.name }}{% endif %}</span></div>
         <p class="desc">{{ s.description }}</p>
         <div class="facts">
-          <div><span>Degree level</span>{{ s.degree_level or 'Any' }}</div>
-          <div><span>Field of study</span>{{ s.field_of_study or 'Any' }}</div>
-          <div><span>Amount</span>{{ s.amount or 'Not specified' }}</div>
+          {# degree_level_names is a list; join() turns it into "Bachelor, Master" #}
+          <div><span>Degree level</span>{{ s.degree_level_names|join(', ') or 'Any' }}</div>
+          <div><span>Field of study</span>{{ s.field_names|join(', ') or 'Any' }}</div>
+          <div><span>Amount</span>
+            {% if s.amount_npr %}NPR {{ '{:,}'.format(s.amount_npr) }}{% if s.benefit_note %} {{ s.benefit_note }}{% endif %}
+            {% elif s.benefit_note %}{{ s.benefit_note }}
+            {% else %}Not specified{% endif %}
+          </div>
+          <div><span>Duration</span>
+            {% if not s.duration_months %}Not specified
+            {% elif s.duration_months % 12 == 0 %}{{ s.duration_months // 12 }} year{{ '' if s.duration_months == 12 else 's' }}
+            {% else %}{{ s.duration_months }} months{% endif %}
+          </div>
           <div><span>Deadline</span>{{ s.deadline.strftime('%d %b %Y') if s.deadline else 'Not specified' }}</div>
         </div>
         {% if r %}
@@ -104,10 +115,11 @@
       <div class="side-card">
         <h2>Your profile</h2>
         <ul class="profile-facts">
-          <li><span>Degree level</span>{{ profile.degree_level }}</li>
-          <li><span>Field of study</span>{{ profile.field_of_study }}</li>
+          {# degree_level and field are rows now, so we show their .name #}
+          <li><span>Degree level</span>{{ profile.degree_level.name }}</li>
+          <li><span>Field of study</span>{{ profile.field.name if profile.field else 'Not added' }}</li>
           <li><span>GPA</span>{{ profile.gpa if profile.gpa is not none else 'Not added' }}</li>
-          <li><span>Location</span>{{ profile.location or 'Not added' }}</li>
+          <li><span>Location</span>{% if profile.district %}{{ profile.district.name }}, {{ profile.province_name }}{% else %}Not added{% endif %}</li>
         </ul>
         {% if items and items[0][1] %}
         <p class="muted" style="font-size:.9rem">Each scholarship is checked against this profile.</p>
@@ -135,4 +147,3 @@
   </div>
 </div>
 {% endblock %}
-

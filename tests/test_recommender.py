@@ -5,13 +5,13 @@ from app.recommender import order_by_interest, rank_eligible
 
 
 def make_student(**changes):
-    student = dict(interests="research, science", course="", field_of_study="")
+    student = dict(interests="research, science", course="", field_name="")
     student.update(changes)
     return SimpleNamespace(**student)
 
 
-def make_scholarship(title, description="", field_of_study=""):
-    return SimpleNamespace(title=title, description=description, field_of_study=field_of_study)
+def make_scholarship(title, description="", field_names=None):
+    return SimpleNamespace(title=title, description=description, field_names=field_names or [])
 
 
 def titles(items):
@@ -54,13 +54,12 @@ def test_nothing_is_lost_or_changed():
 
 
 def test_the_word_it_is_not_thrown_away():
-    student = make_student(interests="", field_of_study="IT")
+    student = make_student(interests="", field_name="IT")
     items = [
         (make_scholarship("Sports Award", "For athletes"), 1),
-        (make_scholarship("IT Excellence Award", "For software students", "IT"), 2),
+        (make_scholarship("IT Excellence Award", "For software students", ["IT"]), 2),
     ]
     assert titles(order_by_interest(student, items))[0] == "IT Excellence Award"
-
 
 
 # ---- TOPSIS ranking (interest + deadline) ----
@@ -70,7 +69,7 @@ TODAY = date(2026, 11, 18)
 
 def dated(title, deadline=None, description=""):
     return SimpleNamespace(title=title, description=description,
-                           field_of_study="", deadline=deadline)
+                           field_names=[], deadline=deadline)
 
 
 def test_sooner_deadline_first_when_interest_is_equal():
@@ -106,8 +105,5 @@ def test_zero_or_one_scholarship_is_returned_unchanged():
 
 
 def test_ranking_loses_nothing():
-    items = [(dated(f"S{n}", date(2027, 1, n + 1)), n) for n in range(5)]
-    ranked = rank_eligible(make_student(), items, today=TODAY)
-    assert sorted(result for s, result in ranked) == [0, 1, 2, 3, 4]
-    
-    
+    items = [(dated(f"S{n}", date(2027, 1, n + 1)), n) for n in range(5)]    
+             

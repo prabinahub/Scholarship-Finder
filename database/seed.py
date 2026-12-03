@@ -1,6 +1,6 @@
 """Adds SAMPLE scholarships to the database so the dashboard has data.
 
-Run from the project folder:   python database/seed.py
+Run from the project folder, AFTER seed_lookups.py:   python database/seed.py
 These are made-up examples for testing. Real data will come from the admin
 panel and the scrapers.
 """
@@ -12,58 +12,79 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import create_app, db
-from app.models import Scholarship
+from app.models import (Scholarship, Provider, District, Province,
+                        DegreeLevel, FieldOfStudy)
 
+# provider = (name, type, district). levels / fields are names from the fixed lists.
 SAMPLES = [
-    dict(title="Merit Scholarship (sample)",
-         provider="Sample College of Management", location="Lalitpur",
+    dict(provider=("Sample College of Management", "college", "Lalitpur"),
+         title="Merit Scholarship (sample)",
          description="Awarded to students with outstanding results in their previous level.",
-         amount="50% tuition waiver", deadline=date(2027, 1, 31),
-         degree_level="Bachelor", field_of_study="Management, IT",
+         benefit_note="50% tuition waiver", duration_months=48, deadline=date(2027, 1, 31),
+         levels=["Bachelor"], fields=["Management", "IT"],
          min_gpa=3.4, nationality="Nepali"),
 
-    dict(title="Need-Based Support (sample)",
-         provider="Sample Education Trust", location="Kathmandu",
+    dict(provider=("Sample Education Trust", "organization", "Kathmandu"),
+         title="Need-Based Support (sample)",
          description="Fee support for capable students from low-income families.",
-         amount="NPR 40,000 per year", deadline=date(2026, 12, 20),
-         degree_level="+2, Bachelor", field_of_study="",
-         max_income=300000, nationality="Nepali"),
+         amount_npr=40000, benefit_note="per year", duration_months=12,
+         deadline=date(2026, 12, 20),
+         levels=["+2", "Bachelor"], fields=[],
+         max_family_income=300000, nationality="Nepali"),
 
-    dict(title="Research Fellowship (sample)",
-         provider="Sample University", location="Bhaktapur",
+    dict(provider=("Sample University", "university", "Bhaktapur"),
+         title="Research Fellowship (sample)",
          description="Fellowship for research in artificial intelligence and data science.",
-         amount="NPR 20,000 monthly",
-         degree_level="Master, PhD", field_of_study="IT, Science",
+         amount_npr=20000, benefit_note="monthly", duration_months=24,
+         levels=["Master", "PhD"], fields=["IT", "Science"],
          min_gpa=3.6),
 
-    dict(title="IT Excellence Award (sample)",
-         provider="Sample Technical College", location="Kathmandu",
+    dict(provider=("Sample Technical College", "college", "Kathmandu"),
+         title="IT Excellence Award (sample)",
          description="For students of information technology and software engineering.",
-         amount="NPR 60,000", deadline=date(2027, 2, 15),
-         degree_level="Bachelor", field_of_study="IT",
+         amount_npr=60000, duration_months=12, deadline=date(2027, 2, 15),
+         levels=["Bachelor"], fields=["IT"],
          min_gpa=3.0),
 
-    dict(title="Science and Technology Scholarship (sample)",
-         provider="Sample University", location="Bhaktapur",
+    dict(provider=("Sample University", "university", "Bhaktapur"),
+         title="Science and Technology Scholarship (sample)",
          description="Encourages students in science, technology and engineering.",
-         amount="NPR 100,000", deadline=date(2027, 3, 1),
-         degree_level="Bachelor, Master", field_of_study="Science, Engineering, IT",
+         amount_npr=100000, duration_months=24, deadline=date(2027, 3, 1),
+         levels=["Bachelor", "Master"], fields=["Science", "Engineering", "IT"],
          min_gpa=3.0, nationality="Nepali"),
 
-    dict(title="Health Sciences Merit Award (sample)",
-         provider="Sample Health Sciences Institute", location="Pokhara",
+    dict(provider=("Sample Health Sciences Institute", "college", "Kaski"),
+         title="Health Sciences Merit Award (sample)",
          description="Supports talented students in medicine and nursing.",
-         amount="Full tuition", deadline=date(2027, 1, 10),
-         degree_level="Bachelor", field_of_study="Medicine",
-         min_gpa=3.5, max_income=500000),
+         benefit_note="Full tuition", duration_months=48, deadline=date(2027, 1, 10),
+         levels=["Bachelor"], fields=["Medicine"],
+         min_gpa=3.5, max_family_income=500000),
 
-    dict(title="Karnali Regional Scholarship (sample)",
-         provider="Sample Provincial Fund", location="Surkhet",
+    dict(provider=("Sample Provincial Fund", "government", "Surkhet"),
+         title="Karnali Regional Scholarship (sample)",
          description="Open to students from the Karnali region continuing higher education.",
-         amount="NPR 60,000", deadline=date(2027, 2, 28),
-         degree_level="+2, Bachelor", field_of_study="",
-         required_location="Karnali", nationality="Nepali"),
+         amount_npr=60000, duration_months=12, deadline=date(2027, 2, 28),
+         levels=["+2", "Bachelor"], fields=[],
+         province="Karnali", nationality="Nepali"),
 ]
+
+
+def pick(model, names):
+    """Fetch rows of a fixed list by name; stop with a clear message if they are missing."""
+    rows = model.query.filter(model.name.in_(names)).all() if names else []
+    if len(rows) != len(names):
+        sys.exit("Fixed lists are missing. Run first:  python database/seed_lookups.py")
+    return rows
+
+
+def get_provider(name, kind, district_name):
+    """Find the provider by name, or create it. One row per provider, however many scholarships."""
+    provider = Provider.query.filter_by(name=name).first()
+    if provider is None:
+        district = District.query.filter_by(name=district_name).first() if district_name else None
+        provider = Provider(name=name, type=kind, district=district)
+        db.session.add(provider)
+    return provider
 
 
 def main():
@@ -74,12 +95,24 @@ def main():
             return
 
         for item in SAMPLES:
-            db.session.add(Scholarship(status="verified",
-                                       official_url="https://example.com", **item))
+            data = dict(item)                     # a copy, so SAMPLES stays unchanged
+            name, kind, district = data.pop("provider")
+            levels = data.pop("levels")
+            fields = data.pop("fields")
+            province = data.pop("province", None)
 
-        # one pending record, so you can test the admin approval screen later
+            s = Scholarship(status="verified", official_url="https://example.com",
+                            provider=get_provider(name, kind, district), **data)
+            s.degree_levels = pick(DegreeLevel, levels)      # fills the join tables
+            s.fields = pick(FieldOfStudy, fields)
+            if province:
+                s.required_province = Province.query.filter_by(name=province).first()
+            db.session.add(s)
+
+        # one pending record, so you can test the admin approval screen
         db.session.add(Scholarship(title="Scraped Example (needs review)",
-                                   provider="Sample Source", status="pending",
+                                   provider=get_provider("Sample Source", "organization", None),
+                                   status="pending",
                                    source_url="https://example.com/source"))
         db.session.commit()
         print(f"{len(SAMPLES)} verified scholarships and 1 pending scholarship added.")

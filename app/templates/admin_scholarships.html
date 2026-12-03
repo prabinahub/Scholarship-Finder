@@ -22,7 +22,7 @@
     {% for s in items %}
     <tr>
       <td>{{ s.title }}</td>
-      <td>{{ s.provider or "-" }}</td>
+      <td>{{ s.provider.name }}</td>
       <td>{{ s.deadline or "-" }}</td>
       {# Coloured text instead of a box; "verified" is shown as "Approved" #}
       <td>

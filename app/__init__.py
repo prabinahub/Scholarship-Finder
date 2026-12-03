@@ -3,7 +3,7 @@ from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, flash, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-from sqlalchemy import event
+from sqlalchemy import MetaData, event
 from sqlalchemy.engine import Engine
 import sqlite3
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -11,7 +11,16 @@ from config import Config
 from .eligibility import check
 from .recommender import rank_eligible
 
-db = SQLAlchemy()
+# Fixed names for keys and constraints. Migrations on SQLite need named
+# constraints to be able to change tables later.
+naming_convention = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+db = SQLAlchemy(metadata=MetaData(naming_convention=naming_convention))
 migrate = Migrate()
 login_manager = LoginManager()
 login_manager.login_view = "login"
@@ -38,13 +47,13 @@ def create_app():
     db.init_app(app)
     login_manager.init_app(app)
 
-    with app.app_context():
-        from . import models  # noqa: F401
-        db.create_all()
+    # Importing the models lets SQLAlchemy and Flask-Migrate see the tables.
+    # Tables are now created by migrations (flask db upgrade), not create_all().
+    from . import models  # noqa: F401
 
     # Imported here (not at the top) because models.py needs `db` from this file
-    from .models import User, Profile, Scholarship
-
+    from .models import (User, Profile, Scholarship, DegreeLevel, FieldOfStudy,
+                         District, Province, Provider)
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
@@ -52,6 +61,15 @@ def create_app():
     def home_for(user):
         # Admins land on the admin panel, students on their dashboard
         return url_for("admin_home") if user.is_admin else url_for("dashboard")
+
+    def pick(model, form_key):
+        """The row chosen in a drop-down, or None if nothing valid was chosen.
+
+        The form sends only the id of the chosen row. We look it up ourselves,
+        so a made-up id coming from a edited web page is simply ignored.
+        """
+        chosen = request.form.get(form_key, type=int)
+        return db.session.get(model, chosen) if chosen else None
 
     @app.route("/")
     def home():
@@ -102,25 +120,45 @@ def create_app():
         if current_user.is_admin:
             return redirect(url_for("admin_home"))
         p = current_user.profile
+
         if request.method == "POST":
-            if p is None:
-                p = Profile(user_id=current_user.id)
-                db.session.add(p)
-            p.degree_level = request.form.get("degree_level", "")
-            p.field_of_study = request.form.get("field_of_study", "")
-            p.institution = request.form.get("institution", "").strip()
-            p.course = request.form.get("course", "").strip()
-            gpa = request.form.get("gpa", "").strip()
-            p.gpa = float(gpa) if gpa else None
-            p.location = request.form.get("location", "").strip()
-            p.nationality = request.form.get("nationality", "").strip() or "Nepali"
-            income = request.form.get("income", "").strip()
-            p.income = int(income) if income else None
-            p.interests = request.form.get("interests", "").strip()
-            db.session.commit()
-            flash("Profile saved.", "success")
-            return redirect(url_for("dashboard"))
-        return render_template("profile.html", p=p or Profile(), levels=LEVELS, fields=FIELDS)
+            # Rows chosen in the drop-downs (None if nothing valid was chosen)
+            level = pick(DegreeLevel, "degree_level_id")
+            field = pick(FieldOfStudy, "field_id")
+            district = pick(District, "district_id")
+            # type=float / type=int give None when the box is empty or not a number
+            gpa = request.form.get("gpa", type=float)
+            income = request.form.get("family_income", type=int)
+
+            # Check everything BEFORE saving anything
+            if level is None or field is None:
+                flash("Please choose your degree level and field of study.", "danger")
+            elif gpa is not None and not 0 <= gpa <= 4:
+                flash("GPA must be between 0 and 4.", "danger")
+            elif income is not None and income < 0:
+                flash("Family income cannot be negative.", "danger")
+            else:
+                if p is None:
+                    p = Profile(user_id=current_user.id)
+                    db.session.add(p)
+                p.degree_level = level
+                p.field = field
+                p.district = district
+                p.gpa = gpa
+                p.family_income = income
+                p.institution = request.form.get("institution", "").strip() or None
+                p.course = request.form.get("course", "").strip() or None
+                p.nationality = request.form.get("nationality", "").strip() or "Nepali"
+                p.interests = request.form.get("interests", "").strip() or None
+                db.session.commit()
+                flash("Profile saved.", "success")
+                return redirect(url_for("dashboard"))
+
+        return render_template(
+            "profile.html", p=p or Profile(),
+            levels=DegreeLevel.query.order_by(DegreeLevel.sort_order).all(),
+            fields=FieldOfStudy.query.order_by(FieldOfStudy.name).all(),
+            provinces=Province.query.order_by(Province.name).all())
 
     # ---------------- Admin pages (admin only) ----------------
 
@@ -190,7 +228,16 @@ def create_app():
         # Go back to the same filter the admin was looking at
         return redirect(url_for("admin_scholarships", status=request.form.get("back", "")))
 
-    # ---------------- Student dashboard ----------------
+    # ---------------- Admin: add a scholarship ----------------
+
+    def form_choices():
+        """The lists the scholarship form needs for its drop-downs and check boxes."""
+        return dict(
+            levels=DegreeLevel.query.order_by(DegreeLevel.sort_order).all(),
+            fields=FieldOfStudy.query.order_by(FieldOfStudy.name).all(),
+            provinces=Province.query.order_by(Province.name).all(),
+            providers=Provider.query.order_by(Provider.name).all())
+
     def fill_scholarship(s, form):
         """Copy the submitted form into scholarship s.
 
@@ -201,24 +248,37 @@ def create_app():
             # an empty box becomes None, which means "no rule / not given"
             return form.get(name, "").strip() or None
 
+        def number(name, cast):
+            """Read a number box. Returns (value, ok).
+            An empty box gives (None, True); text that is not a number gives (None, False)."""
+            raw = form.get(name, "").strip()
+            if not raw:
+                return None, True
+            try:
+                return cast(raw), True
+            except ValueError:
+                return None, False
+
         s.title = form.get("title", "").strip()
-        s.provider = text("provider")
-        s.location = text("location")
         s.description = text("description")
-        s.amount = text("amount")
-        s.duration = text("duration")
+        s.benefit_note = text("benefit_note")
         s.official_url = text("official_url")
         s.nationality = text("nationality")
-        s.required_location = text("required_location")
 
-        # Check boxes arrive as a list; store them as "Bachelor, Master".
-        # Only values we know are kept, so nobody can type a wrong level.
-        s.degree_level = ", ".join(x for x in form.getlist("degree_level") if x in LEVELS) or None
-        s.field_of_study = ", ".join(x for x in form.getlist("field_of_study") if x in FIELDS) or None
+        # Drop-downs and check boxes send ids; we look the rows up ourselves.
+        # getlist(..., type=int) quietly drops anything that is not a number.
+        level_ids = form.getlist("degree_level_ids", type=int)
+        field_ids = form.getlist("field_ids", type=int)
+        s.degree_levels = DegreeLevel.query.filter(DegreeLevel.id.in_(level_ids)).all() if level_ids else []
+        s.fields = FieldOfStudy.query.filter(FieldOfStudy.id.in_(field_ids)).all() if field_ids else []
+        s.required_province = pick(Province, "required_province_id")
 
         # ---- validation: return a message for the first problem found ----
+        provider_name = text("provider")
         if not s.title:
             return "Title is required."
+        if not provider_name:
+            return "Provider (college or organization) is required."
 
         if s.official_url and not s.official_url.startswith(("http://", "https://")):
             return "Official link must start with http:// or https://"
@@ -229,22 +289,31 @@ def create_app():
         except ValueError:
             return "Deadline is not a valid date."
 
-        raw = form.get("min_gpa", "").strip()
-        try:
-            s.min_gpa = float(raw) if raw else None
-        except ValueError:
-            return "Minimum GPA must be a number."
-        if s.min_gpa is not None and not 0 <= s.min_gpa <= 4:
-            return "Minimum GPA must be between 0 and 4."
+        s.amount_npr, ok = number("amount_npr", int)
+        if not ok or (s.amount_npr is not None and s.amount_npr < 0):
+            return "Amount must be a whole number of NPR, 0 or more."
 
-        raw = form.get("max_income", "").strip()
-        try:
-            s.max_income = int(raw) if raw else None
-        except ValueError:
-            return "Maximum income must be a whole number."
-        if s.max_income is not None and s.max_income < 0:
-            return "Maximum income cannot be negative."
+        s.duration_months, ok = number("duration_months", int)
+        if not ok or (s.duration_months is not None and s.duration_months <= 0):
+            return "Duration must be a whole number of months, more than 0."
 
+        s.min_gpa, ok = number("min_gpa", float)
+        if not ok or (s.min_gpa is not None and not 0 <= s.min_gpa <= 4):
+            return "Minimum GPA must be a number between 0 and 4."
+
+        s.max_family_income, ok = number("max_family_income", int)
+        if not ok or (s.max_family_income is not None and s.max_family_income < 0):
+            return "Maximum family income must be a whole number, 0 or more."
+
+        # ---- the provider is found or created LAST, once everything else is valid ----
+        provider = Provider.query.filter(db.func.lower(Provider.name) == provider_name.lower()).first()
+        if provider is None:
+            kind = form.get("provider_type", "college")
+            if kind not in ("college", "university", "organization", "government"):
+                kind = "college"
+            provider = Provider(name=provider_name, type=kind,
+                                district=pick(District, "provider_district_id"))
+        s.provider = provider
         return None
 
     @app.route("/admin/scholarships/new", methods=["GET", "POST"])
@@ -267,8 +336,9 @@ def create_app():
                 return redirect(url_for("admin_scholarships"))
 
         return render_template("admin_scholarship_form.html", s=s, heading="Add scholarship",
-                               levels=LEVELS, fields=FIELDS)
-    
+                               **form_choices())
+
+    # ---------------- Student dashboard ----------------
     @app.route("/dashboard")
     @login_required
     def dashboard():
@@ -289,13 +359,12 @@ def create_app():
         # 1. search text and filters (+ the eligibility check when there is a profile)
         found = []
         for s in rows:
-            degrees = s.degree_level or ""
-            fields_ = s.field_of_study or ""
             if q and q not in f"{s.title} {s.description or ''}".lower():
                 continue
-            if level and level not in degrees:
+            # A scholarship with no level (or field) listed is open to any, so it stays
+            if level and s.degree_level_names and level not in s.degree_level_names:
                 continue
-            if field and field not in fields_:
+            if field and s.field_names and field not in s.field_names:
                 continue
             r = check(p, s) if has_profile else None
             found.append((s, r))
@@ -332,11 +401,14 @@ def create_app():
                 tabs.append({"label": label, "active": key == show,
                              "url": url_for("dashboard", **{**base, "show": key})})
 
-        # 3. the colleges that offer the scholarships shown
+        # 3. the colleges that offer the scholarships shown (one entry per provider row)
         colleges = {}
         for s, r in results:
-            name = s.provider or "Other providers"
-            c = colleges.setdefault(name, {"name": name, "location": s.location or "", "count": 0})
+            prov = s.provider
+            c = colleges.setdefault(prov.id, {
+                "name": prov.name,
+                "location": prov.district.name if prov.district else "",
+                "count": 0})
             c["count"] += 1
 
         mode = "search" if searching else ("matched" if has_profile else "all")
@@ -344,5 +416,4 @@ def create_app():
         return render_template("dashboard.html", profile=p, items=results,
                                colleges=list(colleges.values()), mode=mode, tabs=tabs,
                                levels=LEVELS, fields=FIELDS)
-
     return app
