@@ -88,11 +88,18 @@ class Profile(db.Model):
     __table_args__ = (
         db.CheckConstraint("gpa IS NULL OR (gpa >= 0 AND gpa <= 4)", name="gpa_range"),
         db.CheckConstraint("family_income IS NULL OR family_income >= 0", name="income_not_negative"),
+        # the database itself refuses any other value
+        db.CheckConstraint("gender IS NULL OR gender IN ('female', 'male', 'other')", name="gender_valid"),
     )
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"),
                         unique=True, nullable=False)          # unique = one profile per user
+
+    # Personal details, all optional (NULL = the student did not say)
+    date_of_birth = db.Column(db.Date)
+    gender = db.Column(db.String(20))          # female / male / other; NULL = prefer not to say
+    phone = db.Column(db.String(20))           # text, because it can start with + or 0
 
     district_id = db.Column(db.Integer, db.ForeignKey("districts.id"))
     degree_level_id = db.Column(db.Integer, db.ForeignKey("degree_levels.id"))
@@ -124,7 +131,6 @@ class Profile(db.Model):
     district = db.relationship("District")
     degree_level = db.relationship("DegreeLevel")
     field = db.relationship("FieldOfStudy")
-
 
 # ---------------------------------------------------------------- scholarships
 

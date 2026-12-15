@@ -386,6 +386,53 @@ a.admin-card:hover { border-color: var(--accent); box-shadow: none; }
 .auth-card h2 { font-size: 1.6rem; }
 .auth-card .form-control { padding: .75rem .9rem; }
 
+/* Sign-up wizard (register page). Uses the colours defined in style.css. */
+
+.signup-card { width: 100%; max-width: 30rem; margin-inline: auto; }
+
+/* Top row: progress dots on the left, Skip on the right */
+.signup-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.stepper { flex: 1; display: flex; align-items: center; }
+.stepper .dot { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--line); flex: none; transition: background 0.2s; }
+.stepper .bar { flex: 1; height: 3px; background: var(--line); transition: background 0.2s; }
+.stepper .dot.done, .stepper .bar.done { background: var(--accent); }
+
+.skip-btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.9rem; border-radius: 999px;
+  border: 1px solid var(--accent); background: #fff; color: var(--accent);
+  font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  transition: background 0.15s;
+}
+.skip-btn:hover { background: var(--accent-soft); }
+
+.signup-title { text-align: center; font-family: var(--font-head); font-size: 1.6rem; margin: 0 0 0.25rem; }
+.signup-step-title { text-align: center; color: var(--muted); margin: 0 0 1.25rem; }
+
+/* Only the current step is shown */
+.signup-step { display: none; }
+.signup-step.active { display: block; }
+
+.s-field { margin-bottom: 1rem; }
+.s-field label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.3rem; }
+.s-hint { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+
+/* Previous / Next */
+.signup-nav { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+.signup-nav button { flex: 1; padding: 0.75rem 1rem; border: 0; border-radius: 0.6rem; font-weight: 700; cursor: pointer; }
+.btn-prev { background: #efeaea; color: var(--ink); }
+.btn-prev:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-next { background: var(--accent); color: #fff; transition: background 0.15s; }
+.btn-next:hover { background: var(--accent-hover); }
+
+.signup-login { text-align: center; margin: 1.25rem 0 0; color: var(--muted); }
+.signup-login a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.signup-login a:hover { text-decoration: underline; }
+
+@media (max-width: 575.98px) {
+  .signup-title { font-size: 1.35rem; }
+}
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

@@ -4,5 +4,4 @@
    python-dotenv==1.2.4
    PyMySQL==1.2.3
    scikit-learn=fl=1.9.1
-   Flask-Migrate
    

@@ -8,12 +8,11 @@
     <div class="page-head">
       {# Welcome mode = first-time setup right after registering #}
       {% if welcome %}
-      {# Skip sits at the top, next to the heading, so a new student sees it first #}
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
         <h1>Set up your profile</h1>
         <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard') }}">Skip for now</a>
       </div>
-     
+      <p class="muted">Add a few details now and we will show the scholarships you qualify for. You can skip this and finish it later from My profile.</p>
       {% else %}
       <h1>My profile</h1>
       <p class="muted">We use these details to check which scholarships you qualify for. You can change them at any time.</p>
@@ -21,6 +20,42 @@
     </div>
 
     <form method="post" class="form-card">
+
+      <div class="form-section">
+        <h3>Personal details</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="date_of_birth">Date of birth</label>
+            <input id="date_of_birth" class="form-control" type="date" name="date_of_birth" min="1900-01-01" max="{{ today }}" value="{{ p.date_of_birth or '' }}">
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" class="form-select" name="gender">
+              <option value="">Prefer not to say</option>
+              <option value="female" {{ 'selected' if p.gender == 'female' }}>Female</option>
+              <option value="male" {{ 'selected' if p.gender == 'male' }}>Male</option>
+              <option value="other" {{ 'selected' if p.gender == 'other' }}>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input id="phone" class="form-control" type="tel" name="phone" value="{{ p.phone or '' }}" placeholder="e.g. 98XXXXXXXX">
+          </div>
+          <div class="field">
+            <label for="district_id">District</label>
+            {# Districts are grouped by province; the province is worked out from the district #}
+            <select id="district_id" class="form-select" name="district_id">
+              <option value="">Select your district</option>
+              {% for prov in provinces %}
+              <optgroup label="{{ prov.name }}">
+                {% for d in prov.districts %}<option value="{{ d.id }}" {{ 'selected' if p.district_id == d.id }}>{{ d.name }}</option>{% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            <div class="hint">Your province is worked out from the district. Used for scholarships limited to a province.</div>
+          </div>
+        </div>
+      </div>
 
       <div class="form-section">
         <h3>Your studies</h3>
@@ -62,19 +97,6 @@
           <div class="field">
             <label for="nationality">Nationality</label>
             <input id="nationality" class="form-control" name="nationality" value="{{ p.nationality or 'Nepali' }}">
-          </div>
-          <div class="field">
-            <label for="district_id">District</label>
-            {# Districts are grouped by province; the province is worked out from the district #}
-            <select id="district_id" class="form-select" name="district_id">
-              <option value="">Select your district</option>
-              {% for prov in provinces %}
-              <optgroup label="{{ prov.name }}">
-                {% for d in prov.districts %}<option value="{{ d.id }}" {{ 'selected' if p.district_id == d.id }}>{{ d.name }}</option>{% endfor %}
-              </optgroup>
-              {% endfor %}
-            </select>
-            <div class="hint">Used for scholarships limited to a province.</div>
           </div>
           <div class="field">
             <label for="family_income">Yearly family income (NPR)</label>

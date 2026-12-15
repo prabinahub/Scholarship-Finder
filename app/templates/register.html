@@ -1,33 +1,143 @@
 {% extends "base.html" %}
-{% block title %}Create account{% endblock %}
+{% block title %}Create an account{% endblock %}
 
 {% block content %}
-<div class="wrap auth-grid">
-  <div class="auth-side">
-    <h1>Your next step starts here</h1>
-    <p class="lead">Create a student account to see which scholarships you qualify for.</p>
-  </div>
 
-  <div class="auth-card">
-    <h2>Create your account</h2>
-    <p class="muted">It takes less than a minute.</p>
-    <form method="post">
-      <div class="field">
-        <label for="name">Full name</label>
-        <input id="name" class="form-control" name="name" placeholder="Enter your full name" required>
-      </div>
-      <div class="field">
-        <label for="email">Email address</label>
-        <input id="email" class="form-control" type="email" name="email" placeholder="you@example.com" required>
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" class="form-control" type="password" name="password" minlength="6" placeholder="Create a password" required>
-        <div class="hint">Use at least 6 characters.</div>
-      </div>
-      <button class="btn-sf block">Create account</button>
-    </form>
-    <p class="switch">Already have an account? <a href="/login">Log in</a></p>
+<div class="wrap">
+  <div class="auth-grid">
+
+    <div class="auth-side">
+      <img class="auth-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Scholarship Finder logo">
+      <h1>Find scholarships made for you</h1>
+      <p>Create a free account in a minute. Add your details to see the scholarships you qualify for, or skip and explore first.</p>
+    </div>
+
+    <div class="auth-card signup-card" id="signup-card" data-start-step="{{ step }}">
+      <form method="post" id="signup-form" novalidate>
+    
+        <div class="signup-top">
+          <div class="stepper" aria-hidden="true">
+            <span class="dot"></span><span class="bar"></span>
+            <span class="dot"></span><span class="bar"></span>
+            <span class="dot"></span><span class="bar"></span>
+            <span class="dot"></span>
+          </div>
+          <button type="button" class="skip-btn" id="skip-btn">Skip <span aria-hidden="true">&rarr;</span></button>
+        </div>
+
+        <h2 class="signup-title">Create an account</h2>
+        <p class="signup-step-title" id="step-label"></p>
+
+        {# ---------- Step 1: the account ---------- #}
+        <section class="signup-step" data-step="1" data-title="Your account">
+          <div class="s-field">
+            <label for="name">Full name</label>
+            <input id="name" class="form-control" name="name" autocomplete="name" required value="{{ form.get('name', '') }}">
+          </div>
+          <div class="s-field">
+            <label for="email">Email</label>
+            <input id="email" class="form-control" type="email" name="email" autocomplete="email" required value="{{ form.get('email', '') }}">
+          </div>
+          <div class="s-field">
+            <label for="password">Password</label>
+            <input id="password" class="form-control" type="password" name="password" autocomplete="new-password" minlength="8" required>
+            <div class="s-hint">At least 8 characters.</div>
+          </div>
+        </section>
+
+        {# ---------- Step 2: about you ---------- #}
+        <section class="signup-step" data-step="2" data-title="About you">
+          <div class="s-field">
+            <label for="date_of_birth">Date of birth</label>
+            <input id="date_of_birth" class="form-control" type="date" name="date_of_birth" min="1900-01-01" max="{{ today }}" value="{{ form.get('date_of_birth', '') }}">
+          </div>
+          <div class="s-field">
+            <label for="gender">Gender</label>
+            <select id="gender" class="form-select" name="gender">
+              <option value="">Prefer not to say</option>
+              <option value="female" {{ 'selected' if form.get('gender') == 'female' }}>Female</option>
+              <option value="male" {{ 'selected' if form.get('gender') == 'male' }}>Male</option>
+              <option value="other" {{ 'selected' if form.get('gender') == 'other' }}>Other</option>
+            </select>
+          </div>
+          <div class="s-field">
+            <label for="phone">Phone number</label>
+            <input id="phone" class="form-control" type="tel" name="phone" autocomplete="tel" placeholder="e.g. 98XXXXXXXX" value="{{ form.get('phone', '') }}">
+          </div>
+          <div class="s-field">
+            <label for="district_id">District</label>
+            <select id="district_id" class="form-select" name="district_id">
+              <option value="">Select your district</option>
+              {% for prov in provinces %}
+              <optgroup label="{{ prov.name }}">
+                {% for d in prov.districts %}<option value="{{ d.id }}" {{ 'selected' if form.get('district_id') == d.id|string }}>{{ d.name }}</option>{% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            <div class="s-hint">Your province is worked out from the district.</div>
+          </div>
+        </section>
+
+        {# ---------- Step 3: studies ---------- #}
+        <section class="signup-step" data-step="3" data-title="Your studies">
+          <div class="s-field">
+            <label for="degree_level_id">Degree level you are applying for</label>
+            <select id="degree_level_id" class="form-select" name="degree_level_id" required>
+              <option value="">Select</option>
+              {% for l in levels %}<option value="{{ l.id }}" {{ 'selected' if form.get('degree_level_id') == l.id|string }}>{{ l.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="s-field">
+            <label for="field_id">Field of study</label>
+            <select id="field_id" class="form-select" name="field_id" required>
+              <option value="">Select</option>
+              {% for f in fields %}<option value="{{ f.id }}" {{ 'selected' if form.get('field_id') == f.id|string }}>{{ f.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="s-field">
+            <label for="institution">University or college</label>
+            <input id="institution" class="form-control" name="institution" placeholder="Where you study or studied" value="{{ form.get('institution', '') }}">
+          </div>
+          <div class="s-field">
+            <label for="course">Course or program</label>
+            <input id="course" class="form-control" name="course" placeholder="e.g. BTechEd in IT" value="{{ form.get('course', '') }}">
+          </div>
+        </section>
+
+        {# ---------- Step 4: grades and interests ---------- #}
+        <section class="signup-step" data-step="4" data-title="Grades and interests">
+          <div class="s-field">
+            <label for="gpa">GPA</label>
+            <input id="gpa" class="form-control" type="number" step="0.01" min="0" max="4" name="gpa" placeholder="e.g. 3.40" value="{{ form.get('gpa', '') }}">
+            <div class="s-hint">On a 4.0 scale.</div>
+          </div>
+          <div class="s-field">
+            <label for="family_income">Yearly family income (NPR)</label>
+            <input id="family_income" class="form-control" type="number" min="0" name="family_income" placeholder="e.g. 300000" value="{{ form.get('family_income', '') }}">
+            <div class="s-hint">Only used for scholarships that have an income limit.</div>
+          </div>
+          <div class="s-field">
+            <label for="nationality">Nationality</label>
+            <input id="nationality" class="form-control" name="nationality" value="{{ form.get('nationality', 'Nepali') }}">
+          </div>
+          <div class="s-field">
+            <label for="interests">Interests</label>
+            <input id="interests" class="form-control" name="interests" placeholder="e.g. web development, teaching, research" value="{{ form.get('interests', '') }}">
+            <div class="s-hint">Separate with commas. This helps us put the most relevant scholarships first.</div>
+          </div>
+        </section>
+
+        <div class="signup-nav">
+          <button type="button" class="btn-prev" id="btn-prev">Previous</button>
+          <button type="button" class="btn-next" id="btn-next">Next</button>
+        </div>
+      </form>
+
+      <p class="signup-login">Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+    </div>
+
   </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/signup.js') }}"></script>
 {% endblock %}
