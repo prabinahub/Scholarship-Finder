@@ -54,7 +54,7 @@ def create_app():
 
     # Imported here (not at the top) because models.py needs `db` from this file
     from .models import (User, Profile, Scholarship, DegreeLevel, FieldOfStudy,
-                         District, Province, Provider)
+                         District, Province, Provider, utc_now)
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -72,6 +72,10 @@ def create_app():
         """
         chosen = request.form.get(form_key, type=int)
         return db.session.get(model, chosen) if chosen else None
+
+    def looks_like_email(email):
+        """True when the text looks like an email address: something@something.something"""
+        return "@" in email and "." in email.rsplit("@", 1)[-1]
 
     def read_profile_form(form, require_studies=True):
         """Read and check the profile part of a submitted form.
@@ -145,31 +149,34 @@ def create_app():
             return redirect(home_for(current_user))
 
         step = 1                      # the wizard step to open (changes when a check fails)
+        errors = {}                   # box name -> message shown under that box
+                                      # ("form" = a red banner at the top of the card)
         if request.method == "POST":
             name = request.form.get("name", "").strip()
             email = request.form.get("email", "").strip().lower()
             password = request.form.get("password", "")
 
             # ---- step 1: the account itself (always required) ----
-            error = None
-            if not name or not email:
-                error = "Please enter your name and email."
-            elif "@" not in email or "." not in email.rsplit("@", 1)[-1]:
-                error = "Please enter a valid email address."
-            elif len(password) < 8:
-                error = "Password must be at least 8 characters."
+            if not name:
+                errors["name"] = "Please enter your full name."
+            if not email:
+                errors["email"] = "Please enter your email address."
+            elif not looks_like_email(email):
+                errors["email"] = "Invalid email address."
             elif User.query.filter_by(email=email).first():
-                error = "That email is already registered."
+                errors["email"] = "This email is already registered."
+            if len(password) < 8:
+                errors["password"] = "Password must be at least 8 characters."
 
             # ---- steps 2 to 4: the profile. Every step can be skipped, so nothing
             # is required here, but whatever was typed must still be valid ----
             data = {}
-            if error is None:
+            if not errors:
                 data, error, step = read_profile_form(request.form, require_studies=False)
+                if error:
+                    errors["form"] = error
 
-            if error:
-                flash(error, "danger")      # the form opens again at the step that has the problem
-            else:
+            if not errors:
                 user = User(name=name, email=email, role="student")
                 user.set_password(password)
 
@@ -194,26 +201,56 @@ def create_app():
 
         # form=request.form lets the page refill what was typed after an error
         return render_template(
-            "register.html", form=request.form, step=step,
+            "register.html", form=request.form, step=step, errors=errors,
             today=date.today().isoformat(),
             levels=DegreeLevel.query.order_by(DegreeLevel.sort_order).all(),
             fields=FieldOfStudy.query.order_by(FieldOfStudy.name).all(),
             provinces=Province.query.order_by(Province.name).all())
-
+    
     @app.route("/login", methods=["GET", "POST"])
     def login():
         # Someone who is already logged in goes straight to their own page
         if current_user.is_authenticated:
             return redirect(home_for(current_user))
-        if request.method == "POST":
-            email = request.form["email"].strip().lower()
-            user = User.query.filter_by(email=email).first()
-            if user and user.check_password(request.form["password"]):
-                login_user(user)
-                return redirect(home_for(user))
-            flash("Wrong email or password.", "danger")
-        return render_template("login.html")
 
+        errors = {}          # box name -> the message to show under that box
+        if request.method == "POST":
+            email = request.form.get("email", "").strip().lower()
+            password = request.form.get("password", "")
+            # The check box sends "on" only when it is ticked
+            remember = request.form.get("remember") == "on"
+
+            # ---- 1. the email ----
+            user = None
+            if not email:
+                errors["email"] = "Please enter your email address."
+            elif not looks_like_email(email):
+                errors["email"] = "Invalid email address."
+            else:
+                user = User.query.filter_by(email=email).first()
+                if user is None:
+                    errors["email"] = "Invalid email address."
+
+            # ---- 2. the password, checked only when the email is fine ----
+            if not errors:
+                if not password:
+                    errors["password"] = "Please enter your password."
+                elif not user.check_password(password):
+                    errors["password"] = "Wrong password."
+                elif not user.is_active:
+                    # an admin switched this account off
+                    errors["form"] = "This account has been switched off. Please contact the administrator."
+
+            # ---- 3. everything is fine: log in ----
+            if not errors:
+                user.last_login_at = utc_now()
+                db.session.commit()
+                # remember=True adds the long-lasting "remember me" cookie
+                login_user(user, remember=remember)
+                return redirect(home_for(user))
+
+        return render_template("login.html", errors=errors)
+    
     @app.route("/logout")
     @login_required
     def logout():

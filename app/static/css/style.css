@@ -433,6 +433,119 @@ a.admin-card:hover { border-color: var(--accent); box-shadow: none; }
   .signup-title { font-size: 1.35rem; }
 }
 
+/* Check boxes in the red theme (Bootstrap's default is blue) */
+.form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.form-check-input:focus { border-color: var(--accent); box-shadow: 0 0 0 0.2rem rgba(200, 32, 43, 0.2); }
+
+/* ---- Login and register: photo on the left, form card on the right ---- */
+
+/* The page is split in two columns: photo (a bit wider) and form */
+.split { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 34rem; }
+
+/* LEFT: the photo. Two layers are stacked in "background-image":
+   1) a colour shade (light red at the top, dark red at the bottom), 2) the photo itself. */
+.split-photo {
+  display: flex; align-items: flex-end;      /* the words sit at the bottom */
+  padding: 3rem; color: #fff;
+  background-color: var(--red-deep);         /* shown only if the photo file is missing */
+  background-image:
+    linear-gradient(to bottom,
+      rgba(251, 230, 230, 0.70) 0%,          /* top: light red wash, so the photo looks softer */
+      rgba(200, 32, 43, 0.18) 38%,           /* middle: almost clear */
+      rgba(79, 13, 18, 0.85) 100%),          /* bottom: dark, so the white words are easy to read */
+    url("../img/auth-bg.jpg");
+  background-size: cover; background-position: center;
+}
+.split-photo h2 { font-family: var(--font-head); font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.15; margin: 0 0 0.75rem; }
+.split-photo p { max-width: 28rem; margin: 0; opacity: 0.92; }
+
+/* RIGHT: a light background with the white card in the middle */
+.split-panel {
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1.25rem;
+  background: linear-gradient(160deg, #ffffff 0%, var(--navy-soft) 100%);
+}
+.split-card {
+  width: 100%; max-width: 27rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 1rem;
+  padding: 2rem; box-shadow: 0 10px 30px rgba(79, 13, 18, 0.08);
+}
+
+/* Inside the card */
+.split-logo { display: block; width: 4.5rem; height: auto; margin: 0 auto 0.75rem; }
+.split-brand { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0; }
+.split-title { text-align: center; font-family: var(--font-head); font-size: 1.7rem; margin: 0.15rem 0 0.25rem; }
+.split-sub { text-align: center; color: var(--muted); margin: 0 0 1.5rem; }
+
+/* Label on the left, "Show" on the right */
+.field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.link-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+
+.split-links a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.split-links a:hover { text-decoration: underline; }
+
+/* Tablet and phone: the photo becomes a short banner above the card */
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .split-photo { min-height: 13rem; padding: 1.5rem; }
+  .split-photo h2 { font-size: 1.5rem; margin: 0; }
+  .split-photo p { display: none; }
+}
+@media (max-width: 575.98px) {
+  .split-panel { padding: 1.25rem 0.75rem; }
+  .split-card { padding: 1.5rem 1.25rem; }
+}
+
+/* ---- Login and register: fit on one screen, no page scrolling ---- */
+
+:root { --nav-h: 5.4rem; }    /* height of the top menu bar; change it if a small page scrollbar remains */
+
+/* The page is exactly as tall as the window below the menu bar.
+   minmax(0, 1fr) keeps the single row from growing past that height. */
+.split { height: calc(100vh - var(--nav-h)); min-height: 30rem; grid-template-rows: minmax(0, 1fr); }
+
+/* If the card is taller than a short window, only this right half scrolls.
+   "margin: auto" on the card centres it and still lets the half scroll. */
+.split-panel { overflow-y: auto; align-items: stretch; padding: 1rem 1.25rem; }
+.split-card { margin: auto; padding: 1.25rem 2rem; }
+
+/* A little less empty space inside the card */
+.split-logo { width: 3.5rem; margin-bottom: 0.4rem; }
+.split-sub { margin-bottom: 1rem; }
+.split-card .mb-3 { margin-bottom: 0.8rem !important; }
+.signup-top { margin-bottom: 0.9rem; }
+.signup-title { font-size: 1.4rem; }
+.signup-step-title { margin-bottom: 0.75rem; }
+.s-field { margin-bottom: 0.65rem; }
+.signup-nav { margin-top: 1rem; }
+.signup-login { margin-top: 0.75rem; }
+
+/* No footer on these two pages (the red block at the bottom) */
+body:has(.split) footer { display: none; }
+
+/* On a tablet or phone the photo is a banner above the card, so the page scrolls as normal */
+@media (max-width: 900px) {
+  .split { height: auto; grid-template-rows: auto; }
+  .split-panel { overflow-y: visible; }
+}
+
+/* ---- Left photo panel: KU photo with a red shade over it ---- */
+.split-photo {
+background-image:
+/* the shade: light red at the top, a little clearer in the middle, dark at the bottom so the white words stay readable */
+linear-gradient(to bottom,
+rgba(200, 32, 43, 0.60) 0%,
+rgba(79, 13, 18, 0.25) 40%,
+rgba(20, 5, 7, 0.80) 100%),
+/* the photo itself; the path starts from the css folder, so ../img/ means app/static/img/ */
+url("../img/ku-logo.png");
+background-size: cover;       /* fill the whole panel and crop the extra edges */
+background-position: center;  /* keep the middle of the photo in view */
+background-repeat: no-repeat;
+background-color: var(--red-deep);  /* shown only if the photo can't load */
+}
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

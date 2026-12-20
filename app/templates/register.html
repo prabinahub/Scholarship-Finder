@@ -2,19 +2,18 @@
 {% block title %}Create an account{% endblock %}
 
 {% block content %}
+<div class="split">
 
-<div class="wrap">
-  <div class="auth-grid">
+  {# Left half: the photo and its words (shared with the login page) #}
+  {% include "_auth_photo.html" %}
 
-    <div class="auth-side">
-      <img class="auth-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Scholarship Finder logo">
-      <h1>Find scholarships made for you</h1>
-      <p>Create a free account in a minute. Add your details to see the scholarships you qualify for, or skip and explore first.</p>
-    </div>
+  {# Right half: the sign-up wizard card #}
+  <div class="split-panel">
+    <div class="split-card signup-card" id="signup-card" data-start-step="{{ step }}">
+      <img class="split-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Scholarship Finder logo">
 
-    <div class="auth-card signup-card" id="signup-card" data-start-step="{{ step }}">
       <form method="post" id="signup-form" novalidate>
-    
+
         <div class="signup-top">
           <div class="stepper" aria-hidden="true">
             <span class="dot"></span><span class="bar"></span>
@@ -27,25 +26,30 @@
 
         <h2 class="signup-title">Create an account</h2>
         <p class="signup-step-title" id="step-label"></p>
-
+        {% if errors.get('form') %}
+        <div class="alert alert-danger py-2">{{ errors['form'] }}</div>
+        {% endif %}
         {# ---------- Step 1: the account ---------- #}
         <section class="signup-step" data-step="1" data-title="Your account">
           <div class="s-field">
             <label for="name">Full name</label>
-            <input id="name" class="form-control" name="name" autocomplete="name" required value="{{ form.get('name', '') }}">
+            <input id="name" class="form-control {{ 'is-invalid' if errors.get('name') }}" name="name" autocomplete="name" required value="{{ form.get('name', '') }}">
+            {% if errors.get('name') %}<div class="invalid-feedback">{{ errors['name'] }}</div>{% endif %}
           </div>
           <div class="s-field">
             <label for="email">Email</label>
-            <input id="email" class="form-control" type="email" name="email" autocomplete="email" required value="{{ form.get('email', '') }}">
+            {# "is-invalid" gives the red border; the red message below shows only then #}
+            <input id="email" class="form-control {{ 'is-invalid' if errors.get('email') }}" type="email" name="email" autocomplete="email" required value="{{ form.get('email', '') }}" {{ 'autofocus' if errors.get('email') }}>
+            {% if errors.get('email') %}<div class="invalid-feedback">{{ errors['email'] }}</div>{% endif %}
           </div>
           <div class="s-field">
             <label for="password">Password</label>
-            <input id="password" class="form-control" type="password" name="password" autocomplete="new-password" minlength="8" required>
+            <input id="password" class="form-control {{ 'is-invalid' if errors.get('password') }}" type="password" name="password" autocomplete="new-password" minlength="8" required {{ 'autofocus' if errors.get('password') }}>
+            {% if errors.get('password') %}<div class="invalid-feedback">{{ errors['password'] }}</div>{% endif %}
             <div class="s-hint">At least 8 characters.</div>
           </div>
         </section>
 
-        {# ---------- Step 2: about you ---------- #}
         <section class="signup-step" data-step="2" data-title="About you">
           <div class="s-field">
             <label for="date_of_birth">Date of birth</label>
@@ -78,7 +82,6 @@
           </div>
         </section>
 
-        {# ---------- Step 3: studies ---------- #}
         <section class="signup-step" data-step="3" data-title="Your studies">
           <div class="s-field">
             <label for="degree_level_id">Degree level you are applying for</label>
@@ -104,7 +107,6 @@
           </div>
         </section>
 
-        {# ---------- Step 4: grades and interests ---------- #}
         <section class="signup-step" data-step="4" data-title="Grades and interests">
           <div class="s-field">
             <label for="gpa">GPA</label>
@@ -135,8 +137,8 @@
 
       <p class="signup-login">Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
     </div>
-
   </div>
+
 </div>
 
 <script src="{{ url_for('static', filename='js/signup.js') }}"></script>

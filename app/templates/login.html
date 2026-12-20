@@ -1,28 +1,61 @@
- {% extends "base.html" %}
+{% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 
 {% block content %}
-<div class="wrap auth-grid">
-  <div class="auth-side">
-    <h1>Welcome back</h1>
-    <p class="lead">Log in to see the scholarships that match your profile.</p>
+<div class="split">
+
+  {# Left half: the photo and its words (shared with the register page) #}
+  {% include "_auth_photo.html" %}
+
+  {# Right half: the login card #}
+  <div class="split-panel">
+    <div class="split-card">
+      <img class="split-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Scholarship Finder logo">
+      <p class="split-brand">Scholarship Finder</p>
+      <h1 class="split-title">Log in</h1>
+      <p class="split-sub">Welcome back. Log in to see the scholarships you qualify for.</p>
+
+      {# novalidate: the browser's own pop-up is off, so OUR red messages are shown instead #}
+      <form method="post" novalidate>
+
+        {# a problem that belongs to the whole form, not to one box #}
+        {% if errors.get('form') %}
+        <div class="alert alert-danger">{{ errors['form'] }}</div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label" for="email">Email address</label>
+          {# "is-invalid" gives the red border; the red message below shows only then #}
+          <input id="email" class="form-control {{ 'is-invalid' if errors.get('email') }}" type="email" name="email"
+                 autocomplete="username" value="{{ request.form.get('email', '') }}" {{ 'autofocus' if errors.get('email') }}>
+          {% if errors.get('email') %}<div class="invalid-feedback">{{ errors['email'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          {# The "Show" link sits on the label row, to the right #}
+          <div class="field-row">
+            <label class="form-label" for="password">Password</label>
+            <button type="button" class="link-btn" data-toggle-password="password" aria-pressed="false">Show</button>
+          </div>
+          {# The password is never sent back to the page, so after an error the box is empty #}
+          <input id="password" class="form-control {{ 'is-invalid' if errors.get('password') }}" type="password" name="password"
+                 autocomplete="current-password" {{ 'autofocus' if errors.get('password') }}>
+          {% if errors.get('password') %}<div class="invalid-feedback">{{ errors['password'] }}</div>{% endif %}
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ 'checked' if request.form.get('remember') }}>
+          <label class="form-check-label" for="remember">Remember me</label>
+        </div>
+
+        <button class="btn-sf w-100">Log in &rarr;</button>
+      </form>
+
+      <p class="split-links mt-3 mb-0 text-center">Need an account? <a href="{{ url_for('register') }}">Register here</a></p>
+    </div>
   </div>
 
-  <div class="auth-card">
-    <h2>Log in</h2>
-    <p class="muted">Enter your email and password.</p>
-    <form method="post">
-      <div class="field">
-        <label for="email">Email address</label>
-        <input id="email" class="form-control" type="email" name="email" placeholder="you@example.com" required>
-      </div>
-      <div class="field">
-        <label for="password">Password</label>
-        <input id="password" class="form-control" type="password" name="password" placeholder="Your password" required>
-      </div>
-      <button class="btn-sf block">Log in</button>
-    </form>
-    <p class="switch">New here? <a href="/register">Create an account</a></p>
-  </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/password-toggle.js') }}"></script>
 {% endblock %}
