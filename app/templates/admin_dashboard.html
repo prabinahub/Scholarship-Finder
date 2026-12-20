@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_admin_nav.html" %}
+
+<div class="adm-page">
+<div class="container py-4">
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div>
+<h1 class="h4 mb-1">Overview</h1>
+<div class="adm-muted">The most important numbers at a glance</div>
+</div>
+<a class="btn-sf" href="{{ url_for('admin_scholarship_new') }}">Add scholarship</a>
+</div>
+
+{# Shown only when something is waiting for review #}
+{% if pending_count %}
+<div class="adm-notice d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div><strong>{{ pending_count }}</strong> scholarship{{ '' if pending_count == 1 else 's' }} waiting for review. Students cannot see {{ 'it' if pending_count == 1 else 'them' }} until verified.</div>
+<a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin_scholarships', status='pending') }}">Review</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3"><div class="adm-stat">
+<div class="adm-stat-label">Students</div>
+<div class="adm-stat-num">{{ total_students }}</div>
+<a class="adm-link" href="{{ url_for('admin_students') }}">{{ active_students }} active &middot; View</a>
+</div></div>
+<div class="col-6 col-lg-3"><div class="adm-stat">
+<div class="adm-stat-label">Scholarships</div>
+<div class="adm-stat-num">{{ status_counts.get('verified', 0) }}</div>
+<a class="adm-link" href="{{ url_for('admin_scholarships') }}">visible to students &middot; Manage</a>
+</div></div>
+<div class="col-6 col-lg-3"><div class="adm-stat">
+<div class="adm-stat-label">Pending review</div>
+<div class="adm-stat-num">{{ pending_count }}</div>
+<div class="adm-muted">of {{ total_scholarships }} total</div>
+</div></div>
+<div class="col-6 col-lg-3"><div class="adm-stat">
+<div class="adm-stat-label">Apply clicks</div>
+<div class="adm-stat-num">{{ total_clicks }}</div>
+<div class="adm-muted">from {{ students_clicked }} student{{ '' if students_clicked == 1 else 's' }}</div>
+</div></div>
+</div>
+
+<div class="row g-3">
+<div class="col-lg-7">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Most applied scholarships</h2></div>
+{% if top_rows %}
+<div class="table-responsive">
+<table class="table table-hover adm-table align-middle mb-0">
+<thead><tr><th style="width: 3rem">#</th><th>Scholarship</th><th class="text-end">Students</th><th class="text-end">Clicks</th></tr></thead>
+<tbody>
+{% for s, students_n, clicks_n in top_rows %}
+<tr>
+<td class="adm-muted">{{ loop.index }}</td>
+<td>{{ s.title }}</td>
+<td class="text-end">{{ students_n }}</td>
+<td class="text-end">{{ clicks_n|int }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="adm-empty">No apply clicks yet. They appear here once students click Apply.</div>
+{% endif %}
+</div>
+</div>
+
+<div class="col-lg-5">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Latest apply clicks</h2></div>
+{% if recent_clicks %}
+<div class="table-responsive">
+<table class="table table-hover adm-table align-middle mb-0">
+<thead><tr><th>Student</th><th>Scholarship</th><th>When</th></tr></thead>
+<tbody>
+{% for a in recent_clicks %}
+<tr>
+<td>{{ a.user.name }}</td>
+<td>{{ a.scholarship.title }}</td>
+<td class="adm-muted">{{ a.last_clicked_at.strftime('%d %b, %H:%M') }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="adm-empty">Nothing yet. Each Apply click by a student is listed here.</div>
+{% endif %}
+</div>
+</div>
+</div>
+
+</div>
+</div>
+{% endblock %}

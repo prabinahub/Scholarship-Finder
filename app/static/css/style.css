@@ -546,6 +546,54 @@ background-repeat: no-repeat;
 background-color: var(--red-deep);  /* shown only if the photo can't load */
 }
 
+/* ---- Admin panel: tab bar, cards, tables ---- */
+
+/* Tab bar under the site menu */
+.adm-topbar { background: #fff; border-bottom: 1px solid var(--line); }
+.adm-eyebrow { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-top: 0.9rem; }
+.adm-tabs { display: flex; gap: 0.25rem; overflow-x: auto; margin-top: 0.3rem; }
+.adm-tab { padding: 0.7rem 1rem; color: var(--muted); font-weight: 600; font-size: 0.92rem; text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.adm-tab:hover { color: var(--ink); }
+.adm-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Light grey page so the white cards stand out */
+.adm-page { background: #f6f7f9; min-height: 60vh; }
+.adm-muted { color: var(--muted); font-size: 0.85rem; }
+.adm-link { font-size: 0.85rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.adm-link:hover { color: var(--accent-hover); text-decoration: underline; }
+
+/* Number cards */
+.adm-stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; height: 100%; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
+.adm-stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--muted); }
+.adm-stat-num { font-size: 1.9rem; font-weight: 700; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Panels (a card with a title row) */
+.adm-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; height: 100%; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); overflow: hidden; }
+.adm-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--line); }
+.adm-panel-head h2 { font-size: 0.95rem; font-weight: 700; margin: 0; }
+.adm-panel-body { padding: 1rem 1.25rem; }
+.adm-empty { padding: 1.25rem; color: var(--muted); font-size: 0.9rem; }
+
+/* Tables */
+.adm-table th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; background: #fafbfc; padding: 0.65rem 1.25rem; }
+.adm-table td { padding: 0.7rem 1.25rem; }
+
+/* Bars and small status labels */
+.adm-meter { background: #eef0f3; border-radius: 6px; height: 0.5rem; }
+.adm-meter > span { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.adm-pill { display: inline-block; padding: 0.15rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; }
+.adm-pill.ok { background: #e6f4ea; color: #1e6b34; }
+.adm-pill.wait { background: #fff4d6; color: #8a5a00; }
+.adm-pill.off { background: #eceff3; color: #4b5563; }
+
+/* "Waiting for review" notice */
+.adm-notice { background: var(--accent-soft); border: 1px solid #f1c4c6; border-left: 4px solid var(--accent); border-radius: 10px; padding: 0.85rem 1.25rem; }
+
+/* Student name in the list: looks like text, turns red on hover to show it is a link */
+.adm-name { color: var(--ink); text-decoration: none; }
+.adm-name:hover { color: var(--accent); text-decoration: underline; }
+
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

@@ -229,3 +229,28 @@ class Scholarship(db.Model):
     def required_province_name(self):
         return self.required_province.name if self.required_province else None
     
+
+class Application(db.Model):
+    """One row = one student who clicked 'Apply' on one scholarship.
+    The system never sees the real application (it happens on the provider's
+    website), so this records the click, not a confirmed application."""
+    __tablename__ = "applications"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # Which student and which scholarship. If either is deleted, its rows go too.
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    scholarship_id = db.Column(db.Integer, db.ForeignKey("scholarships.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    click_count = db.Column(db.Integer, nullable=False, default=1)      # how many times they clicked Apply
+    first_clicked_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    last_clicked_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    # A student gets only ONE row per scholarship; a second click raises click_count instead
+    __table_args__ = (
+    db.UniqueConstraint("user_id", "scholarship_id", name="uq_application_user_scholarship"),
+    )
+
+    # These let us write user.applications and scholarship.applications later
+    user = db.relationship("User", backref=db.backref("applications", passive_deletes=True))
+    scholarship = db.relationship("Scholarship", backref=db.backref("applications", passive_deletes=True))

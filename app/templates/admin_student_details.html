@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_admin_nav.html" %}
+
+{% set p = student.profile %}
+<div class="adm-page">
+<div class="container py-4">
+
+<a class="adm-link" href="{{ url_for('admin_students') }}">&larr; All students</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-4">
+<div>
+<h1 class="h4 mb-1">{{ student.name }}</h1>
+<div class="adm-muted">{{ student.email }}</div>
+</div>
+<div>
+{% if student.is_active %}<span class="adm-pill ok">Active</span>{% else %}<span class="adm-pill off">Inactive</span>{% endif %}
+{% if p and p.degree_level_id and p.field_id %}<span class="adm-pill ok">Profile complete</span>
+{% elif p %}<span class="adm-pill wait">Profile partial</span>
+{% else %}<span class="adm-pill off">No profile</span>{% endif %}
+</div>
+</div>
+
+<div class="row g-3 mb-4">
+<div class="col-lg-6">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Account</h2></div>
+<div class="adm-panel-body">
+<div class="d-flex justify-content-between py-1"><span class="adm-muted">Email</span><span>{{ student.email }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Last login</span><span>{{ student.last_login_at.strftime('%d %b %Y, %H:%M') if student.last_login_at else 'Never' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Account</span><span>{{ 'Active' if student.is_active else 'Inactive' }}</span></div>
+</div>
+</div>
+</div>
+
+<div class="col-lg-6">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Personal details</h2></div>
+<div class="adm-panel-body">
+{% if p %}
+<div class="d-flex justify-content-between py-1"><span class="adm-muted">Date of birth</span><span>{{ p.date_of_birth.strftime('%d %b %Y') if p.date_of_birth else '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Gender</span><span class="text-capitalize">{{ p.gender or '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Phone</span><span>{{ p.phone or '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">District</span><span>{{ p.district.name if p.district else '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Province</span><span>{{ p.province_name or '—' }}</span></div>
+{% else %}
+<div class="adm-muted">This student has not created a profile yet.</div>
+{% endif %}
+</div>
+</div>
+</div>
+
+{% if p %}
+<div class="col-lg-6">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Studies</h2></div>
+<div class="adm-panel-body">
+<div class="d-flex justify-content-between py-1"><span class="adm-muted">Degree level</span><span>{{ p.degree_level_name or '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Field</span><span>{{ p.field_name or '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">College</span><span>{{ p.institution or '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Course</span><span>{{ p.course or '—' }}</span></div>
+</div>
+</div>
+</div>
+
+<div class="col-lg-6">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Grades and background</h2></div>
+<div class="adm-panel-body">
+<div class="d-flex justify-content-between py-1"><span class="adm-muted">GPA</span><span>{{ p.gpa if p.gpa is not none else '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Family income</span><span>{{ p.family_income if p.family_income is not none else '—' }}</span></div>
+<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Nationality</span><span>{{ p.nationality or '—' }}</span></div>
+<div class="py-1 border-top"><span class="adm-muted">Interests</span><div>{{ p.interests or '—' }}</div></div>
+</div>
+</div>
+</div>
+{% endif %}
+</div>
+
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Scholarships this student clicked Apply on</h2></div>
+{% if applied %}
+<div class="table-responsive">
+<table class="table table-hover adm-table align-middle mb-0">
+<thead><tr><th>Scholarship</th><th class="text-end">Clicks</th><th>First click</th><th>Last click</th></tr></thead>
+<tbody>
+{% for a in applied %}
+<tr>
+<td>{{ a.scholarship.title }}</td>
+<td class="text-end">{{ a.click_count }}</td>
+<td class="adm-muted">{{ a.first_clicked_at.strftime('%d %b %Y, %H:%M') }}</td>
+<td class="adm-muted">{{ a.last_clicked_at.strftime('%d %b %Y, %H:%M') }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="adm-empty">This student has not clicked Apply on any scholarship yet.</div>
+{% endif %}
+</div>
+
+</div>
+</div>
+{% endblock %}

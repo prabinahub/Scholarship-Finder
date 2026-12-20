@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+{% include "_admin_nav.html" %}
+
+<div class="adm-page">
+<div class="container py-4">
+
+<div class="mb-4">
+<h1 class="h4 mb-1">Students</h1>
+<div class="adm-muted">Registered students, their profiles and the scholarships they applied to</div>
+</div>
+
+{# ---- number cards: these always count ALL students ---- #}
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+<div class="col"><div class="adm-stat">
+<div class="adm-stat-label">Total students</div>
+<div class="adm-stat-num">{{ total_students }}</div>
+<div class="adm-muted">registered</div>
+</div></div>
+<div class="col"><div class="adm-stat">
+<div class="adm-stat-label">Active students</div>
+<div class="adm-stat-num">{{ active_students }}</div>
+<div class="adm-muted">{{ total_students - active_students }} switched off</div>
+</div></div>
+<div class="col"><div class="adm-stat">
+<div class="adm-stat-label">Complete profiles</div>
+<div class="adm-stat-num">{{ complete_profiles }}</div>
+<div class="adm-muted">{{ percent_complete }}% of students</div>
+</div></div>
+<div class="col"><div class="adm-stat">
+<div class="adm-stat-label">Incomplete profiles</div>
+<div class="adm-stat-num">{{ incomplete_profiles }}</div>
+<div class="adm-muted">no profile or missing level/field</div>
+</div></div>
+<div class="col"><div class="adm-stat">
+<div class="adm-stat-label">Apply clicks</div>
+<div class="adm-stat-num">{{ total_clicks }}</div>
+<div class="adm-muted">from {{ students_clicked }} student{{ '' if students_clicked == 1 else 's' }}</div>
+</div></div>
+</div>
+
+<div class="row g-3 mb-4">
+{# ---- scholarships the students applied to ---- #}
+<div class="col-lg-7">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Scholarships students applied to</h2></div>
+{% if top_rows %}
+<div class="table-responsive">
+<table class="table table-hover adm-table align-middle mb-0">
+<thead><tr><th style="width: 3rem">#</th><th>Scholarship</th><th class="text-end">Students</th><th class="text-end">Clicks</th></tr></thead>
+<tbody>
+{% for s, students_n, clicks_n in top_rows %}
+<tr>
+<td class="adm-muted">{{ loop.index }}</td>
+<td>{{ s.title }}</td>
+<td class="text-end">{{ students_n }}</td>
+<td class="text-end">{{ clicks_n|int }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="adm-empty">No student has clicked Apply yet. The scholarships they apply to are listed here.</div>
+{% endif %}
+</div>
+</div>
+
+{# ---- students by degree level ---- #}
+<div class="col-lg-5">
+<div class="adm-panel">
+<div class="adm-panel-head"><h2>Students by degree level</h2></div>
+<div class="adm-panel-body">
+{% for name, n in level_rows %}
+<div class="mb-2">
+<div class="d-flex justify-content-between mb-1"><span>{{ name }}</span><strong>{{ n }}</strong></div>
+<div class="adm-meter"><span style="width: {{ (n / level_max * 100)|round|int }}%"></span></div>
+</div>
+{% endfor %}
+</div>
+</div>
+</div>
+</div>
+
+{# ---- the student list with filters ---- #}
+<div class="adm-panel">
+<div class="adm-panel-head">
+<h2>All students</h2>
+<span class="adm-muted">Showing {{ rows|length }} of {{ total_students }}</span>
+</div>
+
+<form method="get" class="d-flex flex-wrap gap-2 align-items-center p-3 border-bottom">
+<input class="form-control" style="max-width: 18rem" type="search" name="q" value="{{ q }}" placeholder="Search name or email">
+<select class="form-select" style="max-width: 11rem" name="profile">
+<option value="all" {{ 'selected' if profile_filter == 'all' }}>All profiles</option>
+<option value="complete" {{ 'selected' if profile_filter == 'complete' }}>Complete</option>
+<option value="incomplete" {{ 'selected' if profile_filter == 'incomplete' }}>Incomplete or none</option>
+</select>
+<select class="form-select" style="max-width: 10rem" name="state">
+<option value="all" {{ 'selected' if state_filter == 'all' }}>All accounts</option>
+<option value="active" {{ 'selected' if state_filter == 'active' }}>Active</option>
+<option value="inactive" {{ 'selected' if state_filter == 'inactive' }}>Inactive</option>
+</select>
+<button class="btn-sf" type="submit">Filter</button>
+<a class="btn btn-outline-secondary" href="{{ url_for('admin_students') }}">Reset</a>
+</form>
+
+{% if rows %}
+<div class="table-responsive">
+<table class="table table-hover adm-table align-middle mb-0">
+<thead>
+<tr>
+<th>Student</th><th>Profile</th><th>Degree level</th><th>Field</th><th>District</th>
+<th class="text-end">GPA</th><th class="text-end">Applied</th><th>Last login</th><th>Account</th></tr>
+</thead>
+<tbody>
+{% for u in rows %}
+{% set p = u.profile %}
+<tr>
+<td>
+<a class="fw-semibold adm-name" href="{{ url_for('admin_student_detail', user_id=u.id) }}">{{ u.name }}</a>
+<div class="adm-muted">{{ u.email }}</div>
+</td>
+<td>
+{% if p and p.degree_level_id and p.field_id %}<span class="adm-pill ok">Complete</span>
+{% elif p %}<span class="adm-pill wait">Partial</span>
+{% else %}<span class="adm-pill off">None</span>{% endif %}
+</td>
+<td>{{ p.degree_level_name if p and p.degree_level_name else '—' }}</td>
+<td>{{ p.field_name if p and p.field_name else '—' }}</td>
+<td>{{ p.district.name if p and p.district else '—' }}</td>
+<td class="text-end">{{ p.gpa if p and p.gpa is not none else '—' }}</td>
+<td class="text-end">{{ applied_by_user.get(u.id, 0) }}</td>
+<td class="adm-muted">{{ u.last_login_at.strftime('%d %b %Y') if u.last_login_at else 'Never' }}</td>
+<td>
+{% if u.is_active %}<span class="adm-pill ok" title="Account is switched on. The student can log in.">Active</span>
+{% else %}<span class="adm-pill off" title="Account was switched off by an admin. The student cannot log in.">Inactive</span>{% endif %}
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="adm-empty">No students match these filters.</div>
+{% endif %}
+
+<div class="adm-muted p-3 border-top">
+<strong>Applied</strong> = number of scholarships the student clicked Apply on.
+<strong>Active</strong> = the account is switched on and the student can log in.
+<strong>Inactive</strong> = an admin switched the account off.
+</div>
+</div>
+
+</div>
+</div>
+{% endblock %}

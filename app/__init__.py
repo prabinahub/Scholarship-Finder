@@ -291,23 +291,147 @@ def create_app():
     @app.route("/admin")
     @login_required
     def admin_home():
-        # Admin only
-        if not current_user.is_admin:
+        # Only admins may open this page
+        from flask import abort
+        from sqlalchemy import func
+        from .models import Application
+        if current_user.role != "admin":
             abort(403)
 
-        # How many scholarships are in each status (shown on the cards)
-        counts = {name: Scholarship.query.filter_by(status=name).count()
-                  for name in ("pending", "verified", "rejected")}
+        # ---- students ----
+        students = User.query.filter_by(role="student")
+        total_students = students.count()
+        active_students = students.filter_by(is_active=True).count()
+        # "complete" = the student gave a degree level and a field (same rule as the student dashboard)
+        complete_profiles = Profile.query.filter(
+            Profile.degree_level_id.isnot(None), Profile.field_id.isnot(None)).count()
 
-        # Number of student accounts
-        students = User.query.filter_by(role="student").count()
+        # ---- scholarships: one count per status, so the page works for any status value ----
+        status_counts = dict(db.session.query(Scholarship.status, func.count(Scholarship.id))
+                             .group_by(Scholarship.status).all())
+        total_scholarships = sum(status_counts.values())
+        pending_count = status_counts.get("pending", 0)
 
-        # The 5 newest scholarships still waiting for the admin's decision
-        waiting = (Scholarship.query.filter_by(status="pending")
-                   .order_by(Scholarship.id.desc()).limit(5).all())
+        # ---- apply clicks ----
+        students_clicked = db.session.query(func.count(func.distinct(Application.user_id))).scalar() or 0
+        total_clicks = int(db.session.query(func.coalesce(func.sum(Application.click_count), 0)).scalar())
 
-        return render_template("admin_home.html",
-                               counts=counts, students=students, waiting=waiting)
+        # top 5 scholarships by number of different students who clicked Apply
+        top_rows = (db.session.query(Scholarship, func.count(Application.id), func.sum(Application.click_count))
+                    .join(Application, Application.scholarship_id == Scholarship.id)
+                    .group_by(Scholarship.id)
+                    .order_by(func.count(Application.id).desc())
+                    .limit(5).all())
+
+        # students per degree level, for the bars (levels with 0 students still show)
+        level_rows = (db.session.query(DegreeLevel.name, func.count(Profile.id))
+                      .outerjoin(Profile, Profile.degree_level_id == DegreeLevel.id)
+                      .group_by(DegreeLevel.id, DegreeLevel.name)
+                      .order_by(DegreeLevel.sort_order).all())
+        level_max = max([count for _, count in level_rows], default=0) or 1   # avoids dividing by 0
+
+        recent_students = students.order_by(User.id.desc()).limit(5).all()
+        recent_clicks = Application.query.order_by(Application.last_clicked_at.desc()).limit(8).all()
+
+        return render_template(
+            "admin_dashboard.html",
+            total_students=total_students, active_students=active_students,
+            complete_profiles=complete_profiles,
+            status_counts=status_counts, total_scholarships=total_scholarships, pending_count=pending_count,
+            students_clicked=students_clicked, total_clicks=total_clicks,
+            top_rows=top_rows, level_rows=level_rows, level_max=level_max,
+            recent_students=recent_students, recent_clicks=recent_clicks)
+
+    @app.route("/admin/students")
+    @login_required
+    def admin_students():
+        # Only admins may open this page
+        from flask import abort
+        from sqlalchemy import func, or_
+        from .models import Application
+        if current_user.role != "admin":
+            abort(403)
+
+        # What the admin typed in the filter bar (all optional)
+        q = request.args.get("q", "").strip()
+        profile_filter = request.args.get("profile", "all")   # all | complete | incomplete
+        state_filter = request.args.get("state", "all")       # all | active | inactive
+
+        students = User.query.filter_by(role="student")
+
+        # ---- numbers for the cards: always over ALL students, not the filtered list ----
+        total_students = students.count()
+        active_students = students.filter_by(is_active=True).count()   # is_active = the account's on/off switch
+        # "complete" = a degree level and a field were given (same rule as the student dashboard)
+        complete_profiles = (Profile.query.join(User, Profile.user_id == User.id)
+                             .filter(User.role == "student",
+                                     Profile.degree_level_id.isnot(None),
+                                     Profile.field_id.isnot(None)).count())
+        incomplete_profiles = total_students - complete_profiles
+        percent_complete = round(complete_profiles / total_students * 100) if total_students else 0
+
+        students_clicked = db.session.query(func.count(func.distinct(Application.user_id))).scalar() or 0
+        total_clicks = int(db.session.query(func.coalesce(func.sum(Application.click_count), 0)).scalar())
+
+        # How many different scholarships each student clicked Apply on (one row per scholarship)
+        applied_by_user = {uid: n for uid, n in
+                           db.session.query(Application.user_id, func.count(Application.id))
+                           .group_by(Application.user_id).all()}
+
+        # Top 5 scholarships by number of different students who clicked Apply
+        top_rows = (db.session.query(Scholarship, func.count(Application.id), func.sum(Application.click_count))
+                    .join(Application, Application.scholarship_id == Scholarship.id)
+                    .group_by(Scholarship.id)
+                    .order_by(func.count(Application.id).desc())
+                    .limit(5).all())
+
+        # Students per degree level (levels with 0 students still show)
+        level_rows = (db.session.query(DegreeLevel.name, func.count(Profile.id))
+                      .outerjoin(Profile, Profile.degree_level_id == DegreeLevel.id)
+                      .group_by(DegreeLevel.id, DegreeLevel.name)
+                      .order_by(DegreeLevel.sort_order).all())
+        level_max = max([count for _, count in level_rows], default=0) or 1
+
+        # ---- the list, with the filters applied ----
+        # outer join: a student with no profile row is still listed
+        query = students.outerjoin(Profile, Profile.user_id == User.id)
+        if q:
+            like = f"%{q}%"
+            query = query.filter(or_(User.name.ilike(like), User.email.ilike(like)))
+        if profile_filter == "complete":
+            query = query.filter(Profile.degree_level_id.isnot(None), Profile.field_id.isnot(None))
+        elif profile_filter == "incomplete":
+            query = query.filter(or_(Profile.id.is_(None),
+                                     Profile.degree_level_id.is_(None),
+                                     Profile.field_id.is_(None)))
+        if state_filter == "active":
+            query = query.filter(User.is_active.is_(True))
+        elif state_filter == "inactive":
+            query = query.filter(User.is_active.is_(False))
+        rows = query.order_by(User.id.desc()).all()
+
+        return render_template(
+            "admin_students.html",
+            rows=rows, q=q, profile_filter=profile_filter, state_filter=state_filter,
+            total_students=total_students, active_students=active_students,
+            complete_profiles=complete_profiles, incomplete_profiles=incomplete_profiles,
+            percent_complete=percent_complete,
+            students_clicked=students_clicked, total_clicks=total_clicks,
+            applied_by_user=applied_by_user, top_rows=top_rows,
+            level_rows=level_rows, level_max=level_max)
+
+    @app.route("/admin/students/<int:user_id>")
+    @login_required
+    def admin_student_detail(user_id):
+        # One student's full record: account, profile and apply clicks
+        from flask import abort
+        from .models import Application
+        if current_user.role != "admin":
+            abort(403)
+        student = User.query.filter_by(id=user_id, role="student").first_or_404()
+        applied = (Application.query.filter_by(user_id=student.id)
+                   .order_by(Application.last_clicked_at.desc()).all())
+        return render_template("admin_student_detail.html", student=student, applied=applied)
 
     @app.route("/admin/scholarships")
     @login_required
