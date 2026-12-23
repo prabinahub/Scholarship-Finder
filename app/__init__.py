@@ -355,13 +355,11 @@ def create_app():
         # What the admin typed in the filter bar (all optional)
         q = request.args.get("q", "").strip()
         profile_filter = request.args.get("profile", "all")   # all | complete | incomplete
-        state_filter = request.args.get("state", "all")       # all | active | inactive
 
         students = User.query.filter_by(role="student")
 
         # ---- numbers for the cards: always over ALL students, not the filtered list ----
         total_students = students.count()
-        active_students = students.filter_by(is_active=True).count()   # is_active = the account's on/off switch
         # "complete" = a degree level and a field were given (same rule as the student dashboard)
         complete_profiles = (Profile.query.join(User, Profile.user_id == User.id)
                              .filter(User.role == "student",
@@ -404,22 +402,18 @@ def create_app():
             query = query.filter(or_(Profile.id.is_(None),
                                      Profile.degree_level_id.is_(None),
                                      Profile.field_id.is_(None)))
-        if state_filter == "active":
-            query = query.filter(User.is_active.is_(True))
-        elif state_filter == "inactive":
-            query = query.filter(User.is_active.is_(False))
         rows = query.order_by(User.id.desc()).all()
 
         return render_template(
             "admin_students.html",
-            rows=rows, q=q, profile_filter=profile_filter, state_filter=state_filter,
-            total_students=total_students, active_students=active_students,
+            rows=rows, q=q, profile_filter=profile_filter,
+            total_students=total_students,
             complete_profiles=complete_profiles, incomplete_profiles=incomplete_profiles,
             percent_complete=percent_complete,
             students_clicked=students_clicked, total_clicks=total_clicks,
             applied_by_user=applied_by_user, top_rows=top_rows,
             level_rows=level_rows, level_max=level_max)
-
+    
     @app.route("/admin/students/<int:user_id>")
     @login_required
     def admin_student_detail(user_id):

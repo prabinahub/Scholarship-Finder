@@ -593,6 +593,62 @@ background-color: var(--red-deep);  /* shown only if the photo can't load */
 .adm-name { color: var(--ink); text-decoration: none; }
 .adm-name:hover { color: var(--accent); text-decoration: underline; }
 
+/* ---- Admin shell: dark sidebar and top bar ---- */
+.adm-body { background: #f4f6f9; }
+.adm-shell { display: flex; min-height: 100vh; }
+
+/* Sidebar: Bootstrap's "offcanvas-lg" makes it a normal column on a laptop and a slide-in menu on a phone */
+.adm-side { --bs-offcanvas-width: 15.5rem; --bs-offcanvas-border-width: 0; flex-shrink: 0; }
+.adm-side-inner { background: #1b2130; color: #aab2c0; width: 100%; height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
+@media (min-width: 992px) { .adm-side-inner { width: 15.5rem; height: 100vh; position: sticky; top: 0; } }
+
+.adm-brand { display: flex; align-items: center; gap: 0.7rem; padding: 1.1rem; color: #fff; font-weight: 700; line-height: 1.15; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.adm-brand small { display: block; font-weight: 500; font-size: 0.7rem; color: #8b94a5; letter-spacing: 0.07em; text-transform: uppercase; }
+.adm-logo { width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.adm-logo img { width: 1.6rem; height: auto; }
+
+.adm-menu { padding: 0.75rem 0.65rem; flex: 1; }
+.adm-menu-label { font-size: 0.68rem; letter-spacing: 0.09em; text-transform: uppercase; color: #6f7889; padding: 0.9rem 0.6rem 0.35rem; }
+.adm-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.7rem; border-radius: 8px; color: #aab2c0; text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+.adm-item svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.adm-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.adm-item.active { background: rgba(255, 255, 255, 0.08); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+/* little arrow on a group; it turns when the group is open */
+.adm-toggle::after { content: ""; margin-left: auto; width: 0.45rem; height: 0.45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.15s; }
+.adm-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); }
+.adm-subitem { display: block; padding: 0.45rem 0.7rem 0.45rem 2.55rem; color: #8b94a5; text-decoration: none; font-size: 0.88rem; border-radius: 8px; }
+.adm-subitem:hover { color: #fff; }
+.adm-subitem.active { color: #fff; font-weight: 600; }
+
+.adm-side-user { display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.88rem; line-height: 1.25; }
+.adm-side-user small { display: block; color: #8b94a5; }
+.adm-avatar { width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+
+/* Right side */
+.adm-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.adm-top { display: flex; align-items: center; gap: 0.75rem; height: 3.6rem; padding: 0 1.5rem; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 100; }
+.adm-top-title { font-weight: 600; color: var(--ink); }
+.adm-burger { background: none; border: 0; padding: 0.25rem; color: var(--ink); display: flex; }
+.adm-burger svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.adm-user { display: flex; align-items: center; gap: 0.55rem; background: none; border: 0; color: var(--ink); font-weight: 600; font-size: 0.9rem; }
+.adm-main { padding: 1.5rem; }
+
+/* The pages already built have their own wrapper (container, grey background); flatten it inside the shell */
+.adm-main .container { max-width: none; padding-left: 0; padding-right: 0; }
+.adm-main .container.py-4 { padding-top: 0 !important; padding-bottom: 0 !important; }
+.adm-main .adm-page { background: transparent; min-height: 0; }
+
+/* ---- Admin: make the boxes on the right easier to see ---- */
+.adm-body { background: #e9edf3; }                       /* slightly darker page, so the white boxes stand out */
+.adm-stat, .adm-panel { border: 1px solid #cfd6e1; box-shadow: 0 2px 6px rgba(16, 24, 40, 0.08); }
+.adm-stat { border-left: 4px solid var(--accent); }      /* red edge on the number boxes */
+.adm-stat-label { color: #4b5563; }
+.adm-stat-num { font-size: 2.1rem; }
+.adm-panel-head { background: #f6f8fb; }
+.adm-panel-head h2 { font-size: 1rem; }
+.adm-table th { background: #f1f4f8; color: #374151; }
+.adm-table td { border-color: #e3e8ef; }
+.adm-main h1.h4 { font-size: 1.4rem; font-weight: 700; }
 
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 

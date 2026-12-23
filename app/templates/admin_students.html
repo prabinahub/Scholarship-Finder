@@ -1,6 +1,5 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 {% block content %}
-{% include "_admin_nav.html" %}
 
 <div class="adm-page">
 <div class="container py-4">
@@ -11,16 +10,11 @@
 </div>
 
 {# ---- number cards: these always count ALL students ---- #}
-<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
 <div class="col"><div class="adm-stat">
 <div class="adm-stat-label">Total students</div>
 <div class="adm-stat-num">{{ total_students }}</div>
 <div class="adm-muted">registered</div>
-</div></div>
-<div class="col"><div class="adm-stat">
-<div class="adm-stat-label">Active students</div>
-<div class="adm-stat-num">{{ active_students }}</div>
-<div class="adm-muted">{{ total_students - active_students }} switched off</div>
 </div></div>
 <div class="col"><div class="adm-stat">
 <div class="adm-stat-label">Complete profiles</div>
@@ -91,15 +85,10 @@
 
 <form method="get" class="d-flex flex-wrap gap-2 align-items-center p-3 border-bottom">
 <input class="form-control" style="max-width: 18rem" type="search" name="q" value="{{ q }}" placeholder="Search name or email">
-<select class="form-select" style="max-width: 11rem" name="profile">
+<select class="form-select" style="max-width: 12rem" name="profile">
 <option value="all" {{ 'selected' if profile_filter == 'all' }}>All profiles</option>
 <option value="complete" {{ 'selected' if profile_filter == 'complete' }}>Complete</option>
 <option value="incomplete" {{ 'selected' if profile_filter == 'incomplete' }}>Incomplete or none</option>
-</select>
-<select class="form-select" style="max-width: 10rem" name="state">
-<option value="all" {{ 'selected' if state_filter == 'all' }}>All accounts</option>
-<option value="active" {{ 'selected' if state_filter == 'active' }}>Active</option>
-<option value="inactive" {{ 'selected' if state_filter == 'inactive' }}>Inactive</option>
 </select>
 <button class="btn-sf" type="submit">Filter</button>
 <a class="btn btn-outline-secondary" href="{{ url_for('admin_students') }}">Reset</a>
@@ -111,7 +100,8 @@
 <thead>
 <tr>
 <th>Student</th><th>Profile</th><th>Degree level</th><th>Field</th><th>District</th>
-<th class="text-end">GPA</th><th class="text-end">Applied</th><th>Last login</th><th>Account</th></tr>
+<th class="text-end">GPA</th><th class="text-end">Applied</th><th>Last login</th>
+</tr>
 </thead>
 <tbody>
 {% for u in rows %}
@@ -132,10 +122,6 @@
 <td class="text-end">{{ p.gpa if p and p.gpa is not none else '—' }}</td>
 <td class="text-end">{{ applied_by_user.get(u.id, 0) }}</td>
 <td class="adm-muted">{{ u.last_login_at.strftime('%d %b %Y') if u.last_login_at else 'Never' }}</td>
-<td>
-{% if u.is_active %}<span class="adm-pill ok" title="Account is switched on. The student can log in.">Active</span>
-{% else %}<span class="adm-pill off" title="Account was switched off by an admin. The student cannot log in.">Inactive</span>{% endif %}
-</td>
 </tr>
 {% endfor %}
 </tbody>
@@ -146,9 +132,8 @@
 {% endif %}
 
 <div class="adm-muted p-3 border-top">
+<strong>Profile:</strong> Complete = degree level and field given. Partial = some details but no level or field. None = no profile.
 <strong>Applied</strong> = number of scholarships the student clicked Apply on.
-<strong>Active</strong> = the account is switched on and the student can log in.
-<strong>Inactive</strong> = an admin switched the account off.
 </div>
 </div>
 

@@ -1,6 +1,5 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 {% block content %}
-{% include "_admin_nav.html" %}
 
 {% set p = student.profile %}
 <div class="adm-page">
@@ -14,7 +13,6 @@
 <div class="adm-muted">{{ student.email }}</div>
 </div>
 <div>
-{% if student.is_active %}<span class="adm-pill ok">Active</span>{% else %}<span class="adm-pill off">Inactive</span>{% endif %}
 {% if p and p.degree_level_id and p.field_id %}<span class="adm-pill ok">Profile complete</span>
 {% elif p %}<span class="adm-pill wait">Profile partial</span>
 {% else %}<span class="adm-pill off">No profile</span>{% endif %}
@@ -28,7 +26,6 @@
 <div class="adm-panel-body">
 <div class="d-flex justify-content-between py-1"><span class="adm-muted">Email</span><span>{{ student.email }}</span></div>
 <div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Last login</span><span>{{ student.last_login_at.strftime('%d %b %Y, %H:%M') if student.last_login_at else 'Never' }}</span></div>
-<div class="d-flex justify-content-between py-1 border-top"><span class="adm-muted">Account</span><span>{{ 'Active' if student.is_active else 'Inactive' }}</span></div>
 </div>
 </div>
 </div>
