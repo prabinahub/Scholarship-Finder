@@ -1,0 +1,142 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<a class="adm-link" href="{{ url_for('review.review_queue') }}">&larr; Back to the review list</a>
+<h1 class="h4 mt-2 mb-3">Review scholarship #{{ s.id }}
+  <span class="adm-pill {{ 'ok' if s.status == 'verified' else ('off' if s.status == 'rejected' else 'wait') }}">{{ s.status }}</span>
+</h1>
+
+{% if s.duplicate_of %}
+<div class="adm-notice mb-3">
+  Possible duplicate of <strong>#{{ s.duplicate_of.id }} {{ s.duplicate_of.title }}</strong>
+  ({{ s.duplicate_of.status }}). Compare them before you verify.
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  <div class="rv-grid">
+
+    <!-- LEFT: what the scholarship is -->
+    <div class="adm-panel">
+      <div class="adm-panel-head">Scholarship details</div>
+      <div class="adm-panel-body">
+        <div class="mb-3">
+          <label class="form-label">Provider</label>
+          <input class="form-control" value="{{ s.provider.name }}" disabled>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="title">Title <span class="rv-req">*</span></label>
+          <input class="form-control" id="title" name="title" maxlength="200" value="{{ form.title }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="6">{{ form.description }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="official_url">Official link (where students apply) <span class="rv-req">*</span></label>
+          <input class="form-control" id="official_url" name="official_url" maxlength="300" placeholder="https://..." value="{{ form.official_url }}">
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="deadline">Deadline <span class="rv-req">*</span></label>
+            <input class="form-control" type="date" id="deadline" name="deadline" value="{{ form.deadline }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="duration_months">Duration (months)</label>
+            <input class="form-control" id="duration_months" name="duration_months" value="{{ form.duration_months }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="amount_npr">Amount (NPR)</label>
+            <input class="form-control" id="amount_npr" name="amount_npr" value="{{ form.amount_npr }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="benefit_note">Benefit note</label>
+            <input class="form-control" id="benefit_note" name="benefit_note" maxlength="200" placeholder="e.g. Full tuition + hostel" value="{{ form.benefit_note }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: who can apply + actions -->
+    <div>
+      <div class="adm-panel mb-3">
+        <div class="adm-panel-head">Original notice</div>
+        <div class="adm-panel-body">
+          {% if s.source_url %}
+          <p class="mb-2"><a class="adm-link" href="{{ s.source_url }}" target="_blank" rel="noopener">Open the original notice</a></p>
+          <p class="adm-muted mb-0">Read it first. The scraper only gets the title, link and a short summary, so the details below must come from the notice.</p>
+          {% else %}
+          <p class="adm-muted mb-0">This scholarship was added by hand.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="adm-panel mb-3">
+        <div class="adm-panel-head">Who can apply</div>
+        <div class="adm-panel-body">
+          <label class="form-label">Degree levels <span class="rv-req">*</span></label>
+          <div class="rv-checks mb-3">
+            {% for l in levels %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="level_ids" id="lv{{ l.id }}" value="{{ l.id }}" {% if l.id in form.level_ids %}checked{% endif %}>
+              <label class="form-check-label" for="lv{{ l.id }}">{{ l.name }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <label class="form-label">Fields of study <span class="adm-muted">(leave all unticked = any field)</span></label>
+          <div class="rv-checks mb-3">
+            {% for f in fields %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="field_ids" id="fd{{ f.id }}" value="{{ f.id }}" {% if f.id in form.field_ids %}checked{% endif %}>
+              <label class="form-check-label" for="fd{{ f.id }}">{{ f.name }}</label>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="required_province_id">Province</label>
+            <select class="form-select" id="required_province_id" name="required_province_id">
+              <option value="">Any province</option>
+              {% for p in provinces %}
+              <option value="{{ p.id }}" {% if form.required_province_id|string == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label" for="min_gpa">Minimum GPA (0-4)</label>
+              <input class="form-control" id="min_gpa" name="min_gpa" value="{{ form.min_gpa }}">
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="max_family_income">Max family income / year</label>
+              <input class="form-control" id="max_family_income" name="max_family_income" value="{{ form.max_family_income }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="nationality">Nationality</label>
+              <input class="form-control" id="nationality" name="nationality" maxlength="50" placeholder="e.g. Nepali" value="{{ form.nationality }}">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="adm-panel">
+        <div class="adm-panel-body">
+          {% if s.duplicate_of_id %}
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="not_duplicate" id="not_duplicate" value="1">
+            <label class="form-check-label" for="not_duplicate">This is not a duplicate</label>
+          </div>
+          {% endif %}
+          <div class="d-grid gap-2">
+            <button class="btn rv-btn" type="submit" name="action" value="verify">Verify and publish</button>
+            <button class="btn btn-outline-secondary" type="submit" name="action" value="save">Save draft</button>
+            <button class="btn btn-outline-danger" type="submit" name="action" value="reject">Reject</button>
+          </div>
+          <p class="adm-muted small mt-3 mb-0">Fields marked <span class="rv-req">*</span> are required to verify. Rejected items can be reopened from the Rejected tab.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</form>
+{% endblock %}

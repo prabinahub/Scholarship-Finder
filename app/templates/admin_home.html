@@ -8,7 +8,7 @@
 
   {# Summary cards: the first three open the scholarship list with a filter #}
   <div class="admin-cards">
-    <a class="admin-card" href="{{ url_for('admin_scholarships', status='pending') }}">
+    <a class="admin-card" href="{{ url_for('review.review_queue') }}">
       <span class="admin-card-number status-pending">{{ counts.pending }}</span>
       <span class="admin-card-label">Pending review</span>
     </a>
@@ -40,7 +40,7 @@
       {% for s in waiting %}
       <li class="list-group-item d-flex justify-content-between align-items-center">
         <span>{{ s.title }} <span class="text-muted small">{{ s.provider or "" }}</span></span>
-        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_scholarships', status='pending') }}">Review</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('review.review_queue') }}">Review</a>
       </li>
       {% endfor %}
     </ul>

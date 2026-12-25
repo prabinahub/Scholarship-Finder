@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 m-0">Review scraped scholarships</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm {{ 'rv-btn' if show == 'pending' else 'btn-outline-secondary' }}"
+       href="{{ url_for('review.review_queue', show='pending') }}">Pending ({{ counts.pending }})</a>
+    <a class="btn btn-sm {{ 'rv-btn' if show == 'rejected' else 'btn-outline-secondary' }}"
+       href="{{ url_for('review.review_queue', show='rejected') }}">Rejected ({{ counts.rejected }})</a>
+  </div>
+</div>
+
+<div class="adm-panel">
+  <div class="adm-panel-body p-0">
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="adm-table">
+        <thead>
+          <tr><th>Title</th><th>Provider</th><th>Original notice</th><th>Flags</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in rows %}
+          <tr>
+            <td><a class="adm-name" href="{{ url_for('review.review_scholarship', scholarship_id=s.id) }}">{{ s.title }}</a></td>
+            <td>{{ s.provider.name }}</td>
+            <td>
+              {% if s.source_url %}<a class="adm-link" href="{{ s.source_url }}" target="_blank" rel="noopener">Open notice</a>
+              {% else %}<span class="adm-muted">Added by hand</span>{% endif %}
+            </td>
+            <td>
+              {% if s.duplicate_of_id %}<span class="adm-pill wait">Possible duplicate of #{{ s.duplicate_of_id }}</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm rv-btn" href="{{ url_for('review.review_scholarship', scholarship_id=s.id) }}">Review</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="adm-empty">Nothing here.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

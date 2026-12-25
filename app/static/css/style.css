@@ -650,6 +650,14 @@ background-color: var(--red-deep);  /* shown only if the photo can't load */
 .adm-table td { border-color: #e3e8ef; }
 .adm-main h1.h4 { font-size: 1.4rem; font-weight: 700; }
 
+/* ---------- Admin: review of scraped scholarships ---------- */
+.rv-btn { background: var(--accent); border: 1px solid var(--accent); color: #fff; font-weight: 600; }
+.rv-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.rv-req { color: var(--accent); font-weight: 700; }
+.rv-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; align-items: start; }
+.rv-checks { max-height: 13rem; overflow: auto; border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .75rem; background: #fff; }
+@media (min-width: 992px) { .rv-grid { grid-template-columns: 3fr 2fr; } }
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

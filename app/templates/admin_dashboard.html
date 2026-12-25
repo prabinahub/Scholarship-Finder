@@ -16,7 +16,7 @@
 {% if pending_count %}
 <div class="adm-notice d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
 <div><strong>{{ pending_count }}</strong> scholarship{{ '' if pending_count == 1 else 's' }} waiting for review. Students cannot see {{ 'it' if pending_count == 1 else 'them' }} until verified.</div>
-<a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin_scholarships', status='pending') }}">Review</a>
+<a class="btn btn-sm btn-outline-danger" href="{{ url_for('review.review_queue') }}">Review</a>
 </div>
 {% endif %}
 

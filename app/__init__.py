@@ -660,4 +660,8 @@ def create_app():
         return render_template("dashboard.html", profile=p, items=results,
                                colleges=list(colleges.values()), mode=mode, tabs=tabs,
                                levels=LEVELS, fields=FIELDS)
+
+    from .admin_review import review_bp
+    app.register_blueprint(review_bp)
+    
     return app

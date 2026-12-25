@@ -42,7 +42,7 @@ Scholarships
 <div class="collapse {{ 'show' if in_scholarships }}" id="grpScholarships">
 <a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/scholarships' and request.args.get('status') != 'pending' }}" href="{{ url_for('admin_scholarships') }}">All scholarships</a>
 <a class="adm-subitem {{ 'active' if path.startswith('/admin/scholarships/new') }}" href="{{ url_for('admin_scholarship_new') }}">Add scholarship</a>
-<a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/scholarships' and request.args.get('status') == 'pending' }}" href="{{ url_for('admin_scholarships', status='pending') }}">Manage (review)</a>
+<a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/scholarships' and request.args.get('status') == 'pending' }}" href="{{ url_for('review.review_queue') }}">Manage (review)</a>
 </div>
 
 {# Students dropdown #}
