@@ -25,3 +25,5 @@ RETRY_TIMES = 2
 
 # Save output files as UTF-8, so any language is written correctly.
 FEED_EXPORT_ENCODING = "utf-8"
+
+MEMUSAGE_ENABLED = False
