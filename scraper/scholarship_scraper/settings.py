@@ -27,3 +27,4 @@ RETRY_TIMES = 2
 FEED_EXPORT_ENCODING = "utf-8"
 
 MEMUSAGE_ENABLED = False
+ITEM_PIPELINES = {"scholarship_scraper.pipelines.SaveToDatabasePipeline": 300}
