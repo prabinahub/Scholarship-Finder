@@ -1,0 +1,89 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h4 m-0">All scholarships</h1>
+  <a class="btn btn-sm rv-btn" href="{{ url_for('review.manage_add') }}">+ Add scholarship</a>
+</div>
+
+<!-- Cards: each one is a shortcut to a filter -->
+<div class="row g-3 mb-3">
+  {% for key, label, note in [
+      ('live', 'Live now', 'Verified and still open'),
+      ('closing', 'Closing soon', 'Deadline within ' ~ closing_days ~ ' days'),
+      ('expired', 'Expired', 'Deadline has passed'),
+      ('pending', 'Pending review', 'Waiting for you')] %}
+  <div class="col-6 col-lg-3">
+    <a class="adm-stat d-block text-decoration-none" href="{{ url_for('review.manage_list', view=key) }}">
+      <div class="adm-stat-label">{{ label }}</div>
+      <div class="adm-stat-num">{{ counts[key] }}</div>
+      <div class="adm-muted small">{{ note }}</div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="adm-panel">
+  <div class="adm-panel-body">
+    <!-- Filter chips. "No deadline" only appears while there is something to fix. -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for key, label in [('all','All'),('live','Live'),('closing','Closing soon'),('expired','Expired'),
+                            ('nodeadline','No deadline'),('pending','Pending'),('rejected','Rejected')] %}
+        {% if key != 'nodeadline' or counts.nodeadline %}
+        <a class="btn btn-sm {{ 'rv-btn' if view == key else 'btn-outline-secondary' }}"
+           href="{{ url_for('review.manage_list', view=key, q=q) }}">{{ label }} ({{ counts[key] }})</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <form class="d-flex gap-2 mb-3" method="get">
+      <input type="hidden" name="view" value="{{ view }}">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="Search by title or provider">
+      <button class="btn rv-btn" type="submit">Search</button>
+      {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('review.manage_list', view=view) }}">Reset</a>{% endif %}
+    </form>
+
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="adm-table">
+        <thead>
+          <tr><th>Title</th><th>Provider</th><th>Deadline</th><th>Status</th><th>Levels</th><th>Apply clicks</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s in rows %}
+          <tr>
+            <td><a class="adm-name" href="{{ url_for('review.review_scholarship', scholarship_id=s.id) }}">{{ s.title }}</a></td>
+            <td>{{ s.provider.name }}</td>
+            <td>
+              {% if not s.deadline %}<span class="adm-pill wait">No deadline</span>
+              {% elif s.deadline < today %}<span class="adm-pill off">Expired {{ s.deadline.strftime('%d %b %Y') }}</span>
+              {% elif s.deadline <= soon %}<span class="adm-pill wait">Closes in {{ (s.deadline - today).days }} day(s)</span>
+              {% else %}{{ s.deadline.strftime('%d %b %Y') }}{% endif %}
+            </td>
+            <td><span class="adm-pill {{ 'ok' if s.status == 'verified' else ('off' if s.status == 'rejected' else 'wait') }}">{{ s.status }}</span></td>
+            <td>{{ s.degree_level_names|join(', ') or '-' }}</td>
+            <td>{{ s.applications|sum(attribute='click_count') }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('review.review_scholarship', scholarship_id=s.id) }}">
+                {{ 'Edit' if s.status == 'verified' else 'Review' }}</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pager.pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <span class="adm-muted">Page {{ pager.page }} of {{ pager.pages }}</span>
+      <div class="d-flex gap-2">
+        {% if pager.has_prev %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('review.manage_list', view=view, q=q, page=pager.prev_num) }}">&larr; Previous</a>{% endif %}
+        {% if pager.has_next %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('review.manage_list', view=view, q=q, page=pager.next_num) }}">Next &rarr;</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="adm-empty">No scholarships match.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

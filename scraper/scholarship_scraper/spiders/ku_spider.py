@@ -28,7 +28,7 @@ class KuSpider(scrapy.Spider):
     name = "ku"
     allowed_domains = ["ku.edu.np"]
 
-    def __init__(self, pages=20, max_age_days=400, query="", *args, **kwargs):
+    def __init__(self, pages=10, max_age_days=400, query="?search_keyword=scholarship", *args, **kwargs):
         super().__init__(*args, **kwargs)
         pages = int(pages)                       # values given with -a arrive as text
         self.max_age_days = int(max_age_days)

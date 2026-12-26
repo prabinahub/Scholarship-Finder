@@ -6,3 +6,5 @@ __pycache__/
 instance/
 *.db
 scraper/*.json
+scraper/*.log
+scraper/*.json

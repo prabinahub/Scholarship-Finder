@@ -658,6 +658,9 @@ background-color: var(--red-deep);  /* shown only if the photo can't load */
 .rv-checks { max-height: 13rem; overflow: auto; border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .75rem; background: #fff; }
 @media (min-width: 992px) { .rv-grid { grid-template-columns: 3fr 2fr; } }
 
+a.adm-stat { color: inherit; }
+a.adm-stat:hover { border-color: var(--accent); }
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

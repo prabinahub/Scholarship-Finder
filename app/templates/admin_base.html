@@ -11,7 +11,8 @@
 </head>
 <body class="adm-body">
 {% set path = request.path %}
-{% set in_scholarships = path.startswith('/admin/scholarships') %}
+{# The Scholarships group stays open on all of its pages: the list, add/edit, and the review screens #}
+{% set in_scholarships = path.startswith(('/admin/manage', '/admin/review', '/admin/scholarships')) %}
 <div class="adm-shell">
 
 {# ---------- left sidebar (becomes a slide-in menu on phones and tablets) ---------- #}
@@ -40,9 +41,9 @@ Overview
 Scholarships
 </a>
 <div class="collapse {{ 'show' if in_scholarships }}" id="grpScholarships">
-<a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/scholarships' and request.args.get('status') != 'pending' }}" href="{{ url_for('admin_scholarships') }}">All scholarships</a>
-<a class="adm-subitem {{ 'active' if path.startswith('/admin/scholarships/new') }}" href="{{ url_for('admin_scholarship_new') }}">Add scholarship</a>
-<a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/scholarships' and request.args.get('status') == 'pending' }}" href="{{ url_for('review.review_queue') }}">Manage (review)</a>
+<a class="adm-subitem {{ 'active' if path.rstrip('/') == '/admin/manage' }}" href="{{ url_for('review.manage_list') }}">All scholarships</a>
+<a class="adm-subitem {{ 'active' if path.startswith('/admin/manage/add') }}" href="{{ url_for('review.manage_add') }}">Add scholarship</a>
+<a class="adm-subitem {{ 'active' if path.startswith('/admin/review') }}" href="{{ url_for('review.review_queue') }}">Review scraped</a>
 </div>
 
 {# Students dropdown #}
