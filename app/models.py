@@ -254,3 +254,20 @@ class Application(db.Model):
     # These let us write user.applications and scholarship.applications later
     user = db.relationship("User", backref=db.backref("applications", passive_deletes=True))
     scholarship = db.relationship("Scholarship", backref=db.backref("applications", passive_deletes=True))
+
+
+
+class Notification(db.Model):
+    """One message for one person (a student or an admin), shown behind the bell icon."""
+    __tablename__ = "notifications"
+    __table_args__ = (
+        db.Index("ix_notifications_user_read", "user_id", "is_read"),   # the bell counts unread rows on every page
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    message = db.Column(db.String(255), nullable=False)
+    link = db.Column(db.String(255))                       # where a click takes the person, e.g. /dashboard
+    is_read = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    

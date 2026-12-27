@@ -46,8 +46,9 @@ class SaveToDatabasePipeline:
         if not self.enabled:
             return
         from app import create_app
-        from app.models import db, Scholarship, Provider
+        from app.models import db, Scholarship, Provider, User, Notification
         self.db, self.Scholarship, self.Provider = db, Scholarship, Provider
+        self.User, self.Notification = User, Notification
         self.app = create_app()          # same factory the website uses, so it reads the same DATABASE_URL
 
     def process_item(self, item, spider=None):
@@ -64,9 +65,24 @@ class SaveToDatabasePipeline:
         return item
 
     def close_spider(self, spider=None):
-        """Runs once at the end: print a summary."""
-        if self.enabled:
-            log.info("DATABASE SUMMARY: %s", self.counts)
+        """Runs once at the end: print a summary, and tell the admins if there is something new to review."""
+        if not self.enabled:
+            return
+        log.info("DATABASE SUMMARY: %s", self.counts)
+
+        saved = self.counts["saved"]
+        if saved:
+            try:
+                with self.app.app_context():
+                    for admin in self.User.query.filter_by(role="admin"):
+                        self.db.session.add(self.Notification(
+                            user_id=admin.id,
+                            message=f"{saved} new scholarship{'' if saved == 1 else 's'} scraped and waiting for review",
+                            link="/admin/review"))
+                    self.db.session.commit()
+            except Exception:
+                self.db.session.rollback()
+                log.exception("Could not create the admin notification")
 
     # ------------------------------------------------------------------
     def save(self, item):

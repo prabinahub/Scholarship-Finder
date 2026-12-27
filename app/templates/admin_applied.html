@@ -1,0 +1,50 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<h1 class="h4 mb-1">Applied scholarships</h1>
+<p class="adm-muted mb-3">"Applied" means the student clicked Apply and was sent to the official website. We cannot see whether they finished the application there.</p>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-4"><div class="adm-stat"><div class="adm-stat-label">Scholarships applied to</div><div class="adm-stat-num">{{ scholarships_clicked }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="adm-stat"><div class="adm-stat-label">Students who applied</div><div class="adm-stat-num">{{ students_clicked }}</div></div></div>
+  <div class="col-6 col-md-4"><div class="adm-stat"><div class="adm-stat-label">Total apply clicks</div><div class="adm-stat-num">{{ total_clicks }}</div></div></div>
+</div>
+
+<div class="adm-panel">
+  <div class="adm-panel-body">
+    <form class="d-flex gap-2 mb-3" method="get">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="Search by title or provider">
+      <button class="btn rv-btn" type="submit">Search</button>
+      {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('apps.admin_applied') }}">Reset</a>{% endif %}
+    </form>
+
+    {% if rows %}
+    <div class="table-responsive">
+      <table class="adm-table">
+        <thead>
+          <tr><th>Scholarship</th><th>Provider</th><th>Deadline</th><th>Students</th><th>Apply clicks</th><th>Last click</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for s, students, clicks, last_click in rows %}
+          <tr>
+            <td><a class="adm-name" href="{{ url_for('apps.admin_applied_detail', scholarship_id=s.id) }}">{{ s.title }}</a></td>
+            <td>{{ s.provider.name }}</td>
+            <td>
+              {% if not s.deadline %}<span class="adm-muted">No deadline</span>
+              {% elif s.deadline < today %}<span class="adm-pill off">Expired</span>
+              {% else %}{{ s.deadline.strftime('%d %b %Y') }}{% endif %}
+            </td>
+            <td>{{ students }}</td>
+            <td>{{ clicks|int }}</td>
+            <td>{{ last_click.strftime('%d %b %Y') if last_click else '-' }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('apps.admin_applied_detail', scholarship_id=s.id) }}">See students</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="adm-empty">No student has clicked Apply yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

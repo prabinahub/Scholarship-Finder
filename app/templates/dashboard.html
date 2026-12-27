@@ -10,6 +10,15 @@
   'matched': ('Scholarships matched to your profile', 'Colleges offering these scholarships')
 } %}
 {% set h = heads[mode] %}
+
+{# Students only see scholarships that are still open: no deadline, or a deadline of today or later.
+   `today` comes from the context processor in applications.py. #}
+{% set kept = namespace(rows=[]) %}
+{% for s, r in items %}
+{% if not s.deadline or s.deadline >= today %}{% set kept.rows = kept.rows + [(s, r)] %}{% endif %}
+{% endfor %}
+{% set open_items = kept.rows %}
+
 <div class="wrap page-pad">
 
   <div class="page-head">
@@ -40,12 +49,12 @@
       {% endif %}
 
       <p class="result-count">
-        {{ items|length }} scholarship{{ '' if items|length == 1 else 's' }} found
+        {{ open_items|length }} scholarship{{ '' if open_items|length == 1 else 's' }} found
         {% if mode == 'search' %} &nbsp;<a href="/dashboard">Clear search</a>{% endif %}
       </p>
 
       {% set ns = namespace(prev=None) %}
-      {% for s, r in items %}
+      {% for s, r in open_items %}
       {% if r and r.status != ns.prev %}
       <h2 class="group-title">{{ group_labels[r.status] }}</h2>
       {% set ns.prev = r.status %}
@@ -72,7 +81,17 @@
             {% elif s.duration_months % 12 == 0 %}{{ s.duration_months // 12 }} year{{ '' if s.duration_months == 12 else 's' }}
             {% else %}{{ s.duration_months }} months{% endif %}
           </div>
-          <div><span>Deadline</span>{{ s.deadline.strftime('%d %b %Y') if s.deadline else 'Not specified' }}</div>
+          <div><span>Deadline</span>
+            {% if not s.deadline %}Not specified
+            {% else %}
+              {{ s.deadline.strftime('%d %b %Y') }}
+              {# a warning when the deadline is within 14 days #}
+              {% set days_left = (s.deadline - today).days %}
+              {% if days_left <= 14 %}
+              <span class="status status-close">{% if days_left == 0 %}Closes today{% else %}Closes in {{ days_left }} day{{ '' if days_left == 1 else 's' }}{% endif %}</span>
+              {% endif %}
+            {% endif %}
+          </div>
         </div>
         {% if r %}
         <ul class="req-list">
@@ -81,7 +100,11 @@
         </ul>
         {% endif %}
         {% if s.official_url %}
-        <div class="actions"><a class="btn-sf outline small" href="{{ s.official_url }}" target="_blank" rel="noopener">Official website</a></div>
+        {# The Apply link goes through our server first, which records the click, then sends the student to the official site #}
+        <div class="actions">
+          <a class="btn-sf small" href="{{ url_for('apps.apply', scholarship_id=s.id) }}" target="_blank" rel="noopener">Apply</a>
+          <span class="muted" style="font-size:.85rem">Opens the official website</span>
+        </div>
         {% endif %}
       </article>
       {% else %}
@@ -121,7 +144,7 @@
           <li><span>GPA</span>{{ profile.gpa if profile.gpa is not none else 'Not added' }}</li>
           <li><span>Location</span>{% if profile.district %}{{ profile.district.name }}, {{ profile.province_name }}{% else %}Not added{% endif %}</li>
         </ul>
-        {% if items and items[0][1] %}
+        {% if open_items and open_items[0][1] %}
         <p class="muted" style="font-size:.9rem">Each scholarship is checked against this profile.</p>
         {% endif %}
         <a class="btn-sf outline block" href="/profile">Edit profile</a>

@@ -1,0 +1,32 @@
+{% extends base %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="{{ '' if current_user.is_admin else 'wrap page-pad' }}">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 m-0">Notifications</h1>
+    {% if unread_count %}
+    <form method="post" action="{{ url_for('notes.mark_all_read') }}">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Mark all as read</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if rows %}
+  <ul class="note-list">
+    {% for n in rows %}
+    <li class="note-item {{ 'unread' if not n.is_read }}">
+      <a class="note-link" href="{{ url_for('notes.open_notification', note_id=n.id) }}">
+        <span class="note-dot"></span>
+        <span>
+          <span class="note-text d-block">{{ n.message }}</span>
+          <span class="note-time">{{ (n.created_at + offset).strftime('%d %b %Y, %I:%M %p') }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state"><strong>No notifications yet</strong></div>
+  {% endif %}
+</div>
+{% endblock %}

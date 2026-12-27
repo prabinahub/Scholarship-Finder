@@ -661,6 +661,21 @@ background-color: var(--red-deep);  /* shown only if the photo can't load */
 a.adm-stat { color: inherit; }
 a.adm-stat:hover { border-color: var(--accent); }
 
+/* ---------- Notifications: bell and list ---------- */
+.nav-bell, .adm-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; color: var(--ink); text-decoration: none; }
+.nav-bell:hover, .adm-bell:hover { background: var(--accent-soft); color: var(--accent); }
+.nav-bell svg, .adm-bell svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bell-badge { position: absolute; top: -.1rem; right: -.1rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.1rem; text-align: center; }
+.note-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: .6rem; background: #fff; overflow: hidden; }
+.note-item { border-bottom: 1px solid var(--line); }
+.note-item:last-child { border-bottom: 0; }
+.note-link { display: flex; gap: .75rem; align-items: flex-start; padding: .85rem 1rem; color: var(--ink); text-decoration: none; }
+.note-link:hover { background: var(--accent-soft); }
+.note-dot { flex: none; width: .6rem; height: .6rem; margin-top: .4rem; border-radius: 50%; background: transparent; }
+.note-item.unread .note-dot { background: var(--accent); }
+.note-item.unread .note-text { font-weight: 600; }
+.note-time { color: var(--muted); font-size: .8rem; }
+
 /* ===== Responsive layout (keep this block LAST in the file) ===== */
 
 /* Large desktops: use more of a wide screen */

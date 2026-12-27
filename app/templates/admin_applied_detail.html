@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<a class="adm-link" href="{{ url_for('apps.admin_applied') }}">&larr; Back to applied scholarships</a>
+<h1 class="h4 mt-2 mb-1">{{ s.title }}</h1>
+<p class="adm-muted mb-3">
+  {{ s.provider.name }}
+  {% if s.deadline %} &middot; Deadline {{ s.deadline.strftime('%d %b %Y') }}{% endif %}
+  &middot; <a class="adm-link" href="{{ url_for('review.review_scholarship', scholarship_id=s.id) }}">Open scholarship</a>
+</p>
+
+<div class="adm-panel">
+  <div class="adm-panel-head">Students who clicked Apply ({{ applications|length }})</div>
+  <div class="adm-panel-body p-0">
+    {% if applications %}
+    <div class="table-responsive">
+      <table class="adm-table">
+        <thead>
+          <tr><th>Student</th><th>Email</th><th>Degree level</th><th>Field</th><th>First click</th><th>Last click</th><th>Clicks</th></tr>
+        </thead>
+        <tbody>
+          {% for a in applications %}
+          {% set p = profiles.get(a.user_id) %}
+          <tr>
+            <td><a class="adm-name" href="{{ url_for('admin_student_detail', user_id=a.user_id) }}">{{ a.user.name }}</a></td>
+            <td>{{ a.user.email }}</td>
+            <td>{{ p.degree_level_name if p and p.degree_level_name else '-' }}</td>
+            <td>{{ p.field_name if p and p.field_name else '-' }}</td>
+            <td>{{ a.first_clicked_at.strftime('%d %b %Y') }}</td>
+            <td>{{ a.last_clicked_at.strftime('%d %b %Y') }}</td>
+            <td>{{ a.click_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="adm-empty">No student has clicked Apply on this scholarship yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

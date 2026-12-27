@@ -663,5 +663,11 @@ def create_app():
 
     from .admin_review import review_bp
     app.register_blueprint(review_bp)
+
+    from .applications import apps_bp
+    app.register_blueprint(apps_bp)
+
+    from .notifications import notes_bp
+    app.register_blueprint(notes_bp)
     
     return app
